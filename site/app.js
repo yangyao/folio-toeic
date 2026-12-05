@@ -148,6 +148,18 @@ function activate(name,data){
   cloud.use(name,data.revision);nameButton.textContent=name+' · 切换';
   rememberedName=name;
   try{localStorage.setItem(learnerKey,name);}catch{}
+  normalizeFavoriteRound();
+}
+// 收藏=整组学习：旧轮次若只含部分收藏，补齐到当前全部收藏；已答完的轮次直接结束
+function normalizeFavoriteRound(){
+  const round=state.wordReview;
+  if(!round||round.group!=='我的收藏')return;
+  if(!round.queue.some(item=>item.correct===undefined)){delete state.wordReview;save();return;}
+  const ids=new Set(round.queue.map(item=>item.id));
+  const missing=(state.vocabulary||[]).filter(c=>c.kind==='word'&&c.src!=='toeic600'&&!ids.has(c.id));
+  if(!missing.length)return;
+  round.queue.push(...missing.map(c=>({id:c.id})));
+  save();
 }
 learnerForm.onsubmit=async event=>{
   event.preventDefault();
@@ -426,21 +438,24 @@ function vocabulary(){
   const last=state.vocabLast;
 
   // 统一学习面板：待复习大数字 + 进度说明 + 操作区
-  const studyPanel=(dueCount,info,inner)=>
-    `<section class="panel"><b class="metric">${dueCount}</b> 张待复习<p class="muted">${info}</p><div>${inner}</div></section>`;
+  const studyPanel=(dueCount,label,info,inner)=>
+    `<section class="panel"><b class="metric">${dueCount}</b> ${label}<p class="muted">${info}</p><div>${inner}</div></section>`;
 
   // 分组 = 学习单元；我的收藏与主题分组共用同一模板
   const groupView=(title,{total,learnedCards,unlearned=0,open=false,studyAll=false})=>{
     const groupDue=learnedCards.filter(c=>c.due<=Date.now()).length;
     const learned=learnedCards.length;
     const isCurrent=!!round&&roundGroup===title;
+    const remaining=isCurrent?round.queue.filter(item=>item.correct===undefined).length:0;
     const inner=isCurrent?reviewProgress(round)+button('继续本轮','review','primary')
       :studyAll&&total>0?button(`学习本组 · ${total} 词`,'toeic-review:'+encodeURIComponent(title),'primary')
       :unlearned>0?button(`学习本组 · ${unlearned} 新词`,'toeic-study:'+encodeURIComponent(title),'primary')
       :groupDue>0?button(`复习本组 · ${groupDue} 张`,'toeic-review:'+encodeURIComponent(title),'primary')
       :'<p class="muted">本组已学完，暂无待复习。</p>';
-    const info=`已学 ${learned} / ${total}${groupDue?` · 待复习 ${groupDue} 张`:''}`;
-    return `<details class="vocab-topic"${open?' open':''}><summary><span>${escape(title)} · ${total} 词</span></summary>${studyPanel(groupDue,info,inner)}</details>`;
+    const count=isCurrent?remaining:groupDue;
+    const label=isCurrent?'张未完成':'张待复习';
+    const info=isCurrent?`学习中 · 全组 ${total} 词`:`本组 · 已学 ${learned} / ${total}${groupDue?` · 待复习 ${groupDue} 张`:''}`;
+    return `<details class="vocab-topic"${open?' open':''}><summary><span>${escape(title)} · ${total} 词</span></summary>${studyPanel(count,label,info,inner)}</details>`;
   };
 
   const topicGroups=catalog.topics.map(t=>{
@@ -451,10 +466,12 @@ function vocabulary(){
 
   const mineGroup=groupView('我的收藏',{total:userCards.length,learnedCards:userCards,open:true,studyAll:true});
 
-  const top=studyPanel(due.length,
+  const remaining=round?round.queue.filter(item=>item.correct===undefined).length:0;
+  const top=studyPanel(round?remaining:due.length,
+    round?'张未完成':'张待复习',
     round?`学习中：${escape(roundGroup)}`
-         :last?`上次学习：${escape(last.group)}`
-         :catalog.words.length?'选择一个分组开始学习':'从题目解析中收藏词条，或从题库学词',
+         :last?`全部词汇 · 上次学习：${escape(last.group)}`
+         :catalog.words.length?'全部词汇 · 选择一个分组开始学习':'从题目解析中收藏词条，或从题库学词',
     round?reviewProgress(round)+button('继续本轮','review','primary')
          :'<p class="muted">展开下方分组，选择一组开始。</p>');
 
@@ -498,8 +515,9 @@ function gradeReviewCard(card,correct){
 function reviewProgress(round){
   const main=round.queue.filter(item=>!item.retry);
   const completed=main.filter(item=>item.correct!==undefined).length;
+  const retryPending=round.queue.filter(item=>item.retry&&item.correct===undefined).length;
   return `<div class="review-progress">
-    <div class="review-progress-label"><b>本轮进度</b><span>已答 ${completed} / ${main.length} 张</span></div>
+    <div class="review-progress-label"><b>本轮进度</b><span>已答 ${completed} / ${main.length} 张${retryPending?` · 待重练 ${retryPending} 张`:''}</span></div>
     <div class="review-steps" aria-hidden="true">${main.map(item=>`<i class="${item.correct===undefined?'':item.correct?'passed':'missed'}"></i>`).join('')}</div>
   </div>`;
 }
