@@ -159,3 +159,12 @@ header #learner-name {
   header nav { order: 1; }
   header #learner-name { max-width: 46%; padding-inline: 8px; }
 }
+
+@media (max-width: 700px) {
+  .question .option, .review-card .option { min-height: 56px; padding-block: 14px; }
+  .letter-options .option b { font-size: 18px; }
+  .letter-options { gap: 10px; }
+  .exam-actions button { min-height: 52px; }
+  .exam-actions .primary { flex: 1; max-width: 320px; }
+  .vocab-tools button { min-height: 48px; }
+}

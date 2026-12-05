@@ -382,7 +382,7 @@ function detailsForPage(){
   if(page==='result')return state.last.ids;
   return [];
 }
-function render(){
+function render(playNext=false){
   const version=++renderVersion;
   app.dataset.page=page;
   clearInterval(timer);
@@ -392,7 +392,7 @@ function render(){
     app.setAttribute('aria-busy','true');
     app.innerHTML='<section class="question" aria-hidden="true"><i class="sk sk-heading"></i><i class="sk sk-row"></i><i class="sk sk-row"></i></section>';
     Promise.all(missing.map(loadSet)).then(()=>{
-      if(version===renderVersion)render();
+      if(version===renderVersion)render(playNext);
     }).catch(()=>{
       if(version!==renderVersion)return;
       app.setAttribute('aria-busy','false');
@@ -409,10 +409,23 @@ function render(){
   if(page==='bank')app.innerHTML=library();
   if(page==='wrong')app.innerHTML=wrongView();
   if(page==='result')app.innerHTML=result();
-  if(page==='session')app.innerHTML=sessionView();
+  if(page==='session'){
+    const previous=app.querySelector('audio');
+    const wasPlaying=previous && !previous.paused && !previous.ended;
+    const position=previous?.currentTime || 0;
+    app.innerHTML=sessionView();
+    const player=app.querySelector('audio');
+    if(player){
+      const shared=previous?.src===player.src;
+      if(shared && position)player.currentTime=position;
+      if((playNext && !shared) || (shared && wasPlaying)){
+        player.play().catch(()=>{}); // Native controls remain available if playback is blocked.
+      }
+    }
+  }
   if(state.session?.exam){timer=setInterval(tick,500);tick();}
 }
-function navigate(to){selectedDay=null;page=to;render();window.scrollTo(0,0);}
+function navigate(to,playNext=false){selectedDay=null;page=to;render(playNext);window.scrollTo(0,0);}
 document.addEventListener('change',e=>{
   const {name,value}=e.target;
   if(name==='scope')scope=value==='part'?'1':value;
@@ -484,7 +497,7 @@ document.addEventListener('click',e=>{
       }else if(s.i+1===s.ids.length){
         if(!s.exam || confirm('确定交卷？未作答的题目将计为错题。'))finish();
       }
-      else{s.i++;save();navigate('session');}
+      else{s.i++;save();navigate('session',true);}
       break;
   }
 });

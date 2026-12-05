@@ -17,7 +17,15 @@ createServer(async(req,res)=>{
       await learner(req,res);return;
     }
     const file=resolve(root,'.'+(path==='/'?'/index.html':path));
-    if(!file.startsWith(root+sep) || !(await stat(file)).isFile())throw Error();
+    if(!file.startsWith(root+sep))throw Error();
+    const info=await stat(file);
+    if(!info.isFile())throw Error();
+    if(path.startsWith('/data/audio/') || path.startsWith('/data/images/')){
+      const etag='"'+info.size.toString(16)+'-'+Math.trunc(info.mtimeMs).toString(16)+'"';
+      res.setHeader('Cache-Control','public, max-age=86400');
+      res.setHeader('ETag',etag);
+      if(req.headers['if-none-match']===etag){res.writeHead(304).end();return;}
+    }
     res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');
     if (path.startsWith('/data/') && path.endsWith('.json')) {
       res.setHeader('Vary','Accept-Encoding');
