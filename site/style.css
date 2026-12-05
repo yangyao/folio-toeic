@@ -32,6 +32,8 @@
 }
 
 .journal { margin-top: 20px; }
+.journal .heading > div { display:flex; align-items:center; gap:10px; }
+.journal .heading .primary { padding:8px 16px; }
 .journal .stamp { color: var(--ink); background: var(--lime); border-radius: 20px; font-size: 14px; padding: 4px 12px; }
 .week-strip { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); max-width: 530px; margin: 14px 0; }
 .week-strip button { display: grid; justify-items: center; gap: 4px; padding: 5px 0; }

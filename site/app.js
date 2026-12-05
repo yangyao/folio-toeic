@@ -210,8 +210,8 @@ function journalCard() {
     if(entry.result)items.push({at:entry.result.at,text:`已完成 · 答对 ${Number(entry.result.score)} / ${Number(entry.result.total)} 题`});
     return items.map(item=>({...item,title:activityTitle(entry)}));
   }).sort((a,b)=>b.at-a.at);
-  return `<section class="panel journal"><div class="heading"><h2>${isToday?'今日学习':date.toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+'的学习'}</h2>${stats.count?'<strong class="stamp">✓ 已打卡</strong>':''}</div>
-    <p>${stats.count?'已答 <b>'+stats.count+'</b> 题':isToday?'今天还没有答题':'当天没有作答记录。'}</p>
+  return `<section class="panel journal"><div class="heading"><h2>${isToday?'今日学习':date.toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+'的学习'}</h2><div>${stats.count?'<strong class="stamp">✓ 已打卡</strong>':''}${isToday?button('开始练习','daily','primary'):''}</div></div>
+    <p>${stats.count?'已答 <b>'+stats.count+'</b> 题':isToday?'最多 10 题，先复习到期错题，再练新题。':'当天没有作答记录。'}</p>
     ${rows.length?'<p class="muted">'+rows[0].title+'</p>':''}
     <div class="week-strip" aria-label="最近七天">${daysHtml}</div><p><b>本周已学 ${week} 天</b>　<span class="muted">连续 ${streak} 天</span></p>
     ${rows.length?`<details ${isToday?'':'open'}><summary>学习记录</summary>${rows.map(r=>`<div class="journal-entry"><time>${clock(r.at)}</time><div><b>${r.title}</b><br>${r.text}</div></div>`).join('')}</details>`:''}</section>`;
@@ -222,7 +222,7 @@ function home() {
   const active = state.session;
   const title = active ? bank.sets[byId.get(active.ids[0]).set] : next[1];
   const list = papers.map(([id,name]) => `<button class="set" data-action="paper:${id}"><b>${escape(name)}</b><span>${latest[id] ? '最近成绩 '+Number(latest[id].score)+'/200' : '200 题 · 120 分钟'}　→</span></button>`).join('');
-  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">${active?'进行中':'模拟考试'}</div><h1>${escape(title)}</h1><p>${active ? '第 '+(Number(active.i)+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('选择考试范围　→','paper:'+next[0],'primary')}</section>${journalCard()}<section class="panel journal"><div class="heading"><h2>今日练习</h2>${button('开始练习','daily','primary')}</div><p>最多 10 题，先复习到期错题，再练新题。</p></section><div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
+  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">${active?'进行中':'模拟考试'}</div><h1>${escape(title)}</h1><p>${active ? '第 '+(Number(active.i)+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('选择考试范围　→','paper:'+next[0],'primary')}</section>${journalCard()}<div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
 }
 function segments(label,group,items,current) {
   return `<fieldset class="segments ${group}"><legend>${label}</legend><div>${items.map(([value,text])=>
