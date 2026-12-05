@@ -408,21 +408,20 @@ function vocabulary(){
   const inReview=new Map(toeicCards.map(c=>[normalizeTerm(c.term),c]));
   const round=state.wordReview;
   const roundGroup=round?.group||'';
+  const last=state.vocabLast;
   const mineDue=dueCards(userCards).length;
   const mineRound=round&&roundGroup==='我的收藏';
 
-  // 统一学习面板：大数字待复习 + 说明行 + 操作区（+ 可选本轮进度条）
-  const studyPanel=(dueCount,info,inner,progress)=>{
-    const bar=progress?`<p class="muted">本轮进度</p><div aria-hidden="true">${reviewProgress(progress)}</div>`:'';
-    return `<section class="panel"><b class="metric">${dueCount}</b> 张待复习<p class="muted">${info}</p>${bar}<div>${inner}</div></section>`;
-  };
+  // 统一学习面板：大数字待复习 + 说明行 + 操作区
+  const studyPanel=(dueCount,info,inner)=>
+    `<section class="panel"><b class="metric">${dueCount}</b> 张待复习<p class="muted">${info}</p><div>${inner}</div></section>`;
 
   // 我的收藏 tab
   const minePanel=()=>{
     const inner=mineRound?reviewProgress(mineRound)+button('继续本轮','review','primary')
       :mineDue?button('学习收藏 · '+mineDue+' 张待复习','review','primary')
       :userCards.length?'<p class="muted">暂无到期的收藏词条。</p>':'还没有收藏的词条。';
-    return studyPanel(mineDue,`收藏 ${userCards.length} 个词条`,inner,mineRound?mineRound:null);
+    return studyPanel(mineDue,`收藏 ${userCards.length} 个词条`,inner);
   };
 
   // 核心词汇：每个主题分组展开即同构学习面板
@@ -438,7 +437,7 @@ function vocabulary(){
       :groupDue>0?button(`复习本组 · ${groupDue} 张`,'toeic-review:'+encodeURIComponent(t.title),'primary')
       :'<p class="muted">本组已学完，暂无待复习。</p>';
     const info=`已学 ${learned} / ${words.length}${groupDue?` · 待复习 ${groupDue} 张`:''}`;
-    return `<details class="vocab-topic"><summary><span>${escape(t.title)} · ${words.length} 词</span></summary>${studyPanel(groupDue,info,inner,round&&isMine?round:null)}</details>`;
+    return `<details class="vocab-topic"><summary><span>${escape(t.title)} · ${words.length} 词</span></summary>${studyPanel(groupDue,info,inner)}</details>`;
   }).join('');
 
   const top=studyPanel(due.length,
@@ -447,12 +446,11 @@ function vocabulary(){
          :catalog.words.length?'选择一个分组开始学习':'从题目解析中收藏词条，或从题库学词',
     round?reviewProgress(round)+button('继续本轮','review','primary')
          :mineDue?button('学习收藏 · '+mineDue+' 张待复习','review','primary')
-         :cards().length?'<p class="muted">暂无到期的复习卡片。</p>':'还没有词条',
-    null);
+         :cards().length?'<p class="muted">暂无到期的复习卡片。</p>':'还没有词条');
 
   return `<section class="setup">${top}
     <div class="vocab-tabs">${button('核心词汇 · 615','vocab-tab:core','tab'+(vocabTab==='core'?' active':''))}${button(`我的收藏 · ${userCards.length}`,'vocab-tab:mine','tab'+(vocabTab==='mine'?' active':''))}</div>
-    ${vocabTab==='mine'?mine:(catalog.words.length?topicGroups:'<p>题库加载中…</p>')}</section>`;
+    ${vocabTab==='mine'?minePanel():(catalog.words.length?topicGroups:'<p>题库加载中…</p>')}</section>`;
 }
 function wordPrompt(card){
   if(reviewPrompt?.id===card.id)return reviewPrompt;

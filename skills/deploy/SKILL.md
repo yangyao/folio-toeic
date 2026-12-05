@@ -25,6 +25,8 @@ npx wrangler dev
 
 本地服务 http://127.0.0.1:8765，`/api/learner` 请求由 `tools/learner-proxy.js` 转发到生产 D1。
 
+**UI 改动先在本地验证**（不要每改一次就部署）：`npm run dev` 后用浏览器打开 http://127.0.0.1:8765/#/… ，登录 `e2e-*` 测试账号即可看到真实进度数据；确认无误后再 `npm run deploy:production`，线上只需做一次回归确认。
+
 ## 首次自建部署（新 Cloudflare 账户）
 
 从 README 的部署按钮进入 Cloudflare 授权部署，或手动：创建 D1 数据库 → 将数据库 ID 填入 `wrangler.jsonc` 的 DB 绑定 → `npm ci && npm run deploy`。题库数据已随仓库提交，无需构建；仅当修改了加工规则需要重新生成时才运行 `npm run build`（见 `skills/build-data/SKILL.md`）。
