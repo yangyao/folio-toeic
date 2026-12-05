@@ -11,7 +11,7 @@ export function cloudProgress(readState, status) {
   async function upload(){
     try {
       while(pending){
-        status('正在保存…');
+        status('', 'saving');
         const snapshot=JSON.stringify(readState());
         const r=await fetch(url(name),{method:'PUT',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({revision,state:JSON.parse(snapshot)}),signal:AbortSignal.timeout(15000)});

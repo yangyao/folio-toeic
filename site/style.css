@@ -120,3 +120,30 @@ main[data-page=session] + .settings { display: none; }
 #learner-dialog::backdrop {background:rgb(17 40 30 / .38);}
 #learner-form label {display:grid;gap:4px;margin:12px 0;}
 #learner-form input {font:inherit;padding:8px;}
+
+/* Shapes share the same paper, ink and spacing as the loaded views. */
+.sk,.sk-week i,.sk-inline,.media-frame[data-loading]::before,
+#learner-form[aria-busy=true] .primary::after,.busy-button::after {
+  display:block; border-radius:6px;
+  background:linear-gradient(100deg,var(--sk-base,#e3e6d9) 30%,var(--sk-light,#f1f2e8) 48%,var(--sk-base,#e3e6d9) 65%);
+  background-size:220% 100%; animation:sk-sweep 1.6s linear infinite;
+}
+@keyframes sk-sweep { from {background-position:140% 0} to {background-position:-80% 0} }
+@media(prefers-reduced-motion:reduce){.sk,.sk-week i,.sk-inline,.media-frame[data-loading]::before,#learner-form[aria-busy=true] .primary::after,.busy-button::after{animation:none}}
+.home-placeholder .hero { --sk-base:#355a4c; --sk-light:#436854; }
+.sk-short {width:70px;height:12px}.sk-title {width:min(230px,65%);height:clamp(44px,6vw,82px);margin:12px 0}
+.sk-line {width:min(240px,70%);height:14px;margin:12px 0}.sk-button {width:150px;height:46px;margin-top:24px}
+.sk-heading {width:100px;height:24px;margin-bottom:12px}.sk-row {width:100%;height:34px;margin:12px 0}
+.sk-week {display:flex;align-items:center;justify-content:space-between;gap:4px;max-width:530px;margin:10px 0}
+.sk-week i {width:28px;height:28px;border-radius:50%}
+.sk-inline {width:48px;height:12px}
+#learner-form[aria-busy=true] .primary,.busy-button {position:relative;color:transparent}
+#learner-form[aria-busy=true] .primary::after,.busy-button::after {content:'';position:absolute;inset:36% 20%}
+.media-frame {position:relative;margin:12px 0}
+.media-frame[data-loading]::before {content:'';pointer-events:none}
+.media-photo[data-loading]::before {position:absolute;inset:0}
+.media-photo[data-loading] {aspect-ratio:4/3;max-height:440px}
+.media-photo[data-loading] img {opacity:0}
+.media-sound audio {display:block;max-width:100%}
+.media-sound[data-loading]::before {position:absolute;bottom:-4px;left:0;width:min(300px,100%);height:3px}
+.media-retry {border:1px solid var(--line)}

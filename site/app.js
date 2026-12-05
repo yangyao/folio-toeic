@@ -14,9 +14,15 @@ try {
   if (!response.ok) throw Error(response.status);
   bank = await response.json();
 } catch (error) {
-  app.textContent = '无法载入题库，请确认本地服务已启动后重新整理。';
+  app.setAttribute('aria-busy','false');
+  app.innerHTML='<section class="panel" role="alert"><p>题库加载失败，请检查网络。</p><button class="primary">重新加载</button></section>';
+  app.querySelector('button').onclick=()=>location.reload();
   throw error;
 }
+app.removeAttribute('aria-label');
+app.setAttribute('aria-busy','false');
+document.querySelector('header nav').inert=false;
+document.querySelector('#learner-name').disabled=false;
 const all = bank.questions;
 const byId = new Map(all.map(q => [q.id,q]));
 const dialog=document.querySelector('#learner-dialog');
@@ -24,8 +30,12 @@ const learnerForm=document.querySelector('#learner-form');
 const nameButton=document.querySelector('#learner-name');
 const syncButton=document.querySelector('#cloud-action');
 const cloud=cloudProgress(()=>state,(message,action)=>{
-  document.querySelector('#cloud-status').textContent=message;
-  syncButton.hidden=!action;syncButton.dataset.action=action||'';
+  const status=document.querySelector('#cloud-status');
+  const saving=action==='saving';
+  status.textContent=message;
+  status.classList.toggle('sk-inline',saving);
+  status.setAttribute('aria-label',saving?'正在保存进度':message);
+  syncButton.hidden=!action || saving;syncButton.dataset.action=action||'';
   syncButton.textContent=action==='retry'?'重试':action==='reload'?'读取云端':'';
 });
 const save=()=>cloud.save();
@@ -52,6 +62,9 @@ learnerForm.onsubmit=async event=>{
   if(!name || name.length>48)return;
   const submit=learnerForm.querySelector('.primary');if(submit.disabled)return;
   submit.disabled=true;
+  learnerForm.setAttribute('aria-busy','true');
+  learnerForm.elements.name.readOnly=true;
+  document.querySelector('#learner-error').textContent='';
   try{
     const data=await cloud.open(name);
     if(!dialog.open)return;
@@ -70,13 +83,16 @@ learnerForm.onsubmit=async event=>{
     const next=afterSelect;afterSelect=null;
     if(next && !state.session)next();else navigate('home');
   }catch{document.querySelector('#learner-error').textContent='未能打开云端档案，请重试。';}
-  finally{submit.disabled=false;}
+  finally{submit.disabled=false;learnerForm.removeAttribute('aria-busy');learnerForm.elements.name.readOnly=false;}
 };
 syncButton.onclick=async()=>{
   if(!cloud.conflict){await cloud.flush();return;}
   if(!confirm('放弃本页未保存的更改，读取最新云端进度？'))return;
+  syncButton.disabled=true;
+  syncButton.classList.add('busy-button');
   try{const data=await cloud.open(cloud.name);activate(cloud.name,data);navigate('home');}
   catch{document.querySelector('#cloud-status').textContent='读取失败，请重试。';}
+  finally{syncButton.disabled=false;syncButton.classList.remove('busy-button');}
 };
 const filtered = () => all.filter(q => (!part || q.p === part) && (!set || q.set === set));
 const wrong = () => all.filter(q => state.latest[q.id] === false);
@@ -172,7 +188,28 @@ function enterReading(startTime) {
   save();
   navigate('session');
 }
-const images = files => files.map(f=>`<img src="data/images/${encodeURIComponent(f)}" alt="本题参考图片" loading="lazy">`).join('');
+const mediaFrame=(type,content)=>`<div class="media-frame media-${type}" data-loading aria-busy="true">${content}<button class="media-retry" type="button" hidden>重新加载${type==='photo'?'图片':'音频'}</button></div>`;
+const images=files=>files.map(f=>mediaFrame('photo',`<img src="data/images/${encodeURIComponent(f)}" alt="本题参考图片" loading="lazy">`)).join('');
+const audioPlayer=file=>mediaFrame('sound',`<audio controls preload="metadata" src="data/audio/${encodeURIComponent(file)}"></audio>`);
+function mediaState(event){
+  const media=event.target;
+  const frame=media.parentElement;
+  if(!frame?.classList.contains('media-frame'))return;
+  const loading=['waiting','loadstart'].includes(event.type);
+  frame.toggleAttribute('data-loading',loading);
+  frame.setAttribute('aria-busy',String(loading));
+  frame.querySelector('.media-retry').hidden=event.type!=='error';
+}
+for(const event of ['load','error','loadstart','waiting','loadedmetadata','canplay','playing']){
+  app.addEventListener(event,mediaState,true);
+}
+app.addEventListener('click',event=>{
+  const retry=event.target.closest('.media-retry');if(!retry)return;
+  const frame=retry.parentElement, media=frame.firstElementChild;
+  retry.hidden=true;frame.setAttribute('data-loading','');frame.setAttribute('aria-busy','true');
+  if(media.tagName==='AUDIO')media.load();else media.src=media.src;
+});
+
 function sessionView() {
   const s=state.session, q=byId.get(s.ids[s.i]), choice=s.answers[q.id];
   const reveal=!!choice&&!s.exam;
@@ -183,7 +220,7 @@ function sessionView() {
     const cls=reveal&&k===q.a?'correct':choice===k?(reveal?'incorrect':'chosen'):'';
     return `<button class="option ${cls}" aria-pressed="${choice===k}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'':escape(v)}</button>`;
   }).join('');
-  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${Number(s.i)+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}${vocabTools(q,reveal && choice!==q.a)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
+  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${Number(s.i)+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?audioPlayer(q.audio):''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}${vocabTools(q,reveal && choice!==q.a)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
 const cards = () => state.vocabulary || [];
 const sourceTitle = q => escape(bank.sets[q.set])+' · Part '+q.p+' · 第 '+q.n+' 题';
@@ -250,7 +287,7 @@ function reviewView(){
   let front,back;
   if(card.kind==='question'){
     const [text,figures]=bank.groups[q.g]||['',[]];
-    front=`<small>${sourceTitle(q)}</small>${images(figures)}${images(q.imgs)}${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}
+    front=`<small>${sourceTitle(q)}</small>${images(figures)}${images(q.imgs)}${q.audio?audioPlayer(q.audio):''}
     ${q.p>=5&&text?`<p class="english">${escape(text)}</p>`:''}${q.p>2?`<p class="english">${escape(q.stem)}</p>`:''}
     ${Object.entries(q.opts).map(([key,text])=>button(q.p<=2?key:key+'　'+text,'recall:'+key,'option')).join('')}`;
     back=`<b>${revealed===q.a?'答对了':'答错了'} · 正确答案 ${escape(q.a)}</b><p>${escape(q.opts[q.a])}</p><p>${escape(q.exp)}</p>`;
