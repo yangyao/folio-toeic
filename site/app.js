@@ -338,9 +338,16 @@ function sessionView() {
   return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${Number(s.i)+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?audioPlayer(q.audio):''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${q.exp?fmtExp(q.exp):'<span class="muted">本题暂无解析。</span>'}</p>`:''}${vocabTools(q,reveal)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
 const cards = () => state.vocabulary || [];
+
+let toeic600=null, vocabTab='core';
+const loadToeic600=async()=>{
+  if(toeic600)return;
+  try{toeic600=await (await fetch('data/toeic600.json',{signal:AbortSignal.timeout(20000)})).json();}
+  catch{toeic600={topics:[],words:[]};}
+};
 const sourceTitle = q => escape(bank.sets[q.set])+' · Part '+q.p+' · 第 '+q.n+' 题';
 const cardName = c => c.kind==='question' ? sourceTitle(byId.get(c.source)) : escape(c.term);
-let reviewRound=null, reviewPrompt=null, meaningBank=null;
+let reviewRound=null, reviewPrompt=null;
 let activeCard=null, editing=null, wordSource=null, selectedTerm='';
 document.addEventListener('pointerdown',event=>{
   if(event.target.closest('button')?.dataset.action?.startsWith('word:')){
@@ -360,24 +367,7 @@ function vocabTools(q,showSuggestions){
   return `<div class="vocab-tools">${button('＋ 记词','word:'+q.id)}</div>${suggestions.length?`<details class="vocab-row"><summary>本题词汇 · ${suggestions.length}</summary>${suggestions.map((entry,index)=>
     `<div class="term-suggestion"><div><b>${escape(entry.term)}</b><br>${escape(entry.meaning)}</div>${button('＋ 收藏','study-word:'+q.id+':'+index)}</div>`).join('')}</details>`:''}`;
 }
-async function starterWords(trigger){
-  trigger.disabled=true;
-  const learner=cloud.name;
-  try{
-    const response=await fetch('data/starter-words.json',{signal:AbortSignal.timeout(20000)});
-    if(!response.ok)throw Error(response.status);
-    const entries=await response.json();
-    if(cloud.name!==learner || page!=='vocab')return;
-    let added=0;
-    for(const entry of entries){
-      if(addStudyWord(entry,entry.source,entry.context))added++;
-      if(added===5)break;
-    }
-    if(added){meaningBank=entries;save();startReview();}
-    else trigger.textContent='入门词卡已全部加入';
-  }catch{trigger.textContent='加载失败，点此重试';}
-  finally{trigger.disabled=false;}
-}
+
 function openWord(source,card){
   editing=card?.id;
   wordSource=source || null;
@@ -410,20 +400,37 @@ function dueLabel(time){
   return new Date(time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 复习';
 }
 function vocabulary(){
-  const list=cards(), due=dueCards(list);
-  const next=Math.min(...list.map(c=>c.due));
-  return `<section class="setup"><div class="heading"><h2>词汇本</h2>${button('＋ 添加词条','word')}</div>
+  const toeicCards=cards().filter(c=>c.src==='toeic600');
+  const userCards=cards().filter(c=>c.src!=='toeic600');
+  const due=dueCards(cards());
+  const next=Math.min(...(cards().length?cards().map(c=>c.due):[Date.now()]));
+  const catalog=toeic600||{topics:[],words:[]};
+  const inReview=new Map(toeicCards.map(c=>[normalizeTerm(c.term),c]));
+  const topicGroups=catalog.topics.map(t=>{
+    const words=catalog.words.filter(w=>w.topic===t.title);
+    const rows=words.map(w=>{
+      const card=inReview.get(normalizeTerm(w.term));
+      const status=card?`<p class="muted">${dueLabel(card.due)} · 已学</p>`:'';
+      return `<details class="vocab-row"><summary>${escape(w.term)} <small>${escape(w.type)} ${escape(w.ipa)}</small></summary><p>${escape(w.zh||'')}</p><p class="english">${escape(w.ex||'')}</p>${status}</details>`;
+    }).join('');
+    const unlearned=words.filter(w=>!inReview.get(normalizeTerm(w.term))).length;
+    const studyBtn=button(unlearned?`学习本组 · ${unlearned} 新词`:'复习本组','toeic-study:'+encodeURIComponent(t.title),'topic-study');
+    return `<details class="vocab-topic"><summary><span>${escape(t.title)} · ${words.length} 词</span></summary><div class="vocab-tools">${studyBtn}</div>${rows}</details>`;
+  }).join('');
+  const mine=userCards.slice().reverse().map(c=>`<details class="vocab-row"><summary>${cardName(c)} <small>${dueLabel(c.due)}</small></summary>
+    ${c.kind==='word'?`<p>${escape(c.meaning)}</p>${byId.has(c.source)?'<p class="muted">'+sourceTitle(byId.get(c.source))+'</p>':''}${button('编辑','edit:'+c.id)}`:''}${button('移除','remove:'+c.id)}</details>`).join('');
+  return `<section class="setup"><div class="heading"><h2>词汇本</h2></div>
     <section class="panel"><b class="metric">${due.length}</b> 张待复习
-    <div>${state.wordReview?reviewProgress(state.wordReview)+button('继续本轮','review','primary'):due.length?button('开始复习','review','primary'):list.length?dueLabel(next):'还没有词条'}</div></section>
-    ${state.wordReview?'':button('从题库学 5 个词','starter-words')}<h3>全部卡片 · ${list.length}</h3>${list.slice().reverse().map(c=>`<details class="vocab-row"><summary>${cardName(c)} <small>${dueLabel(c.due)}</small></summary>
-    ${c.kind==='word'?`<p>${escape(c.meaning)}</p>${byId.has(c.source)?'<p class="muted">'+sourceTitle(byId.get(c.source))+'</p>':''}${button('编辑','edit:'+c.id)}`:''}${button('移除','remove:'+c.id)}</details>`).join('')}</section>`;
+    <div>${state.wordReview?reviewProgress(state.wordReview)+button('继续本轮','review','primary'):due.length?button('开始复习','review','primary'):cards().length?dueLabel(next):'还没有词条'}</div></section>
+    <div class="vocab-tabs">${button('核心词汇 · 615','vocab-tab:core','tab'+(vocabTab==='core'?' active':''))}${button(`我的收藏 · ${userCards.length}`,'vocab-tab:mine','tab'+(vocabTab==='mine'?' active':''))}</div>
+    ${vocabTab==='mine'?`${due.length?`<div class="vocab-tools">${button('学习收藏 · '+due.length+' 张待复习','review','primary')}</div>`:''}${mine}`:`${catalog.words.length?topicGroups:'<p>题库加载中…</p>'}`}</section>`;
 }
 function wordPrompt(card){
   if(reviewPrompt?.id===card.id)return reviewPrompt;
   const q=byId.get(card.source);
   const passage=bank.groups[q?.g]?.[0];
   const context=sentenceWithTerm(card.term,card.context,q?.stem,passage);
-  const options=card.level>0 && context?[]:meaningOptions(card,[...cards().filter(c=>c.kind==='word'),...(meaningBank||[])]);
+  const options=card.level>0 && context?[]:meaningOptions(card,cards().filter(c=>c.kind==='word'));
   return reviewPrompt={id:card.id,context,options};
 }
 function gradeWord(value,selected=false){
@@ -497,12 +504,6 @@ function reviewView(){
 }
 async function startReview(){
   const learner=cloud.name;
-  if(!meaningBank){
-    try{
-      const response=await fetch('data/starter-words.json',{signal:AbortSignal.timeout(8000)});
-      if(response.ok)meaningBank=await response.json();
-    }catch{} // Existing cards can still be reviewed when the starter list is unavailable.
-  }
   if(page!=='vocab' || cloud.name!==learner)return;
   reviewRound=state.wordReview;
   if(!reviewRound){
@@ -595,7 +596,10 @@ function render(playNext=false){
     return;
   }
   app.setAttribute('aria-busy','false');
-  if(page==='vocab')app.innerHTML=vocabulary();
+  if(page==='vocab'){
+    if(!toeic600){const v=renderVersion;loadToeic600().then(()=>{if(v===renderVersion&&page==='vocab')render();});}
+    app.innerHTML=vocabulary();
+  }
   if(page==='review')app.innerHTML=reviewView();
   if(page==='brief')app.innerHTML=briefing();
   if(page==='home')app.innerHTML=home();
@@ -652,13 +656,12 @@ document.addEventListener('click',e=>{
   }
   if(!b.dataset.action && !b.dataset.nav)return;
   const [action,value,index]=(b.dataset.action||b.dataset.nav||'').split(':');
-  if(!cloud.name && ['begin','practice','retry','word','review','daily','starter-words'].includes(action)){
+  if(!cloud.name && ['begin','practice','retry','word','review','daily'].includes(action)){
     void askName(()=>b.click());return;
   }
   const s=state.session;
   if(s?.exam && s.end<=Date.now()){tick();return;}
   switch(action){
-    case 'word':openWord(value);break;
     case 'more-wrong':wrongLimit+=20;render();break;
     case 'edit':{const c=cards().find(c=>c.id===value);openWord(c.source,c);break;}
     case 'remove':if(confirm('从词汇本中移除这张卡片？')){state.vocabulary=cards().filter(c=>c.id!==value);save();render();}break;
@@ -669,7 +672,25 @@ document.addEventListener('click',e=>{
       else alert('今天没有到期错题或未做的新题。');
       break;
     }
-    case 'starter-words':void starterWords(b);break;
+
+    case 'vocab-tab':vocabTab=value;render();break;
+    case 'toeic-study':{
+      const topic=decodeURIComponent(value);
+      const words=(toeic600?.words||[]).filter(x=>x.topic===topic);
+      for(const w of words){
+        if(!cards().some(c=>c.src==='toeic600'&&normalizeTerm(c.term)===normalizeTerm(w.term))){
+          (state.vocabulary||=[]).push({id:newId(),kind:'word',src:'toeic600',term:w.term,meaning:w.zh||'',
+            context:w.ex||'',due:Date.now(),level:0,misses:0});
+        }
+      }
+      save();
+      const ids=cards().filter(c=>c.src==='toeic600'&&words.some(w=>normalizeTerm(w.term)===normalizeTerm(c.term))).map(c=>c.id);
+      reviewRound={queue:ids.map(id=>({id})),index:0};
+      state.wordReview=reviewRound;
+      save();
+      navigate('review');
+      break;
+    }
     case 'study-word':{
       const q=byId.get(value);
       const entry=q?.vocab?.[Number(index)];

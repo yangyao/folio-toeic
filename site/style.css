@@ -244,3 +244,20 @@ nav { position:fixed; z-index:30; top:0; bottom:0; left:0; width:min(280px,80vw)
 
 /* Long reading passages scroll inside a capped box so options stay reachable. */
 body[data-page="session"] #passage { max-height:min(50dvh, 520px); overflow-y:auto; overscroll-behavior:contain; }
+
+/* 词汇/错题行：到期时间紧贴右侧箭头，行距收紧 */
+.vocab-row { margin: 8px 0; }
+.vocab-row > summary { padding: 10px 4px; }
+.vocab-row > summary small { margin-left: auto; margin-right: 10px; font-weight: 400; color: #627366; }
+
+.vocab-tabs { display:flex; gap:8px; margin:16px 0 12px; }
+.vocab-tab { border:1px solid var(--line); border-radius:999px; padding:8px 18px; font-weight:600; }
+.vocab-tab.active { background:var(--ink); color:var(--lime); }
+.vocab-topics { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+.vocab-topics button { min-height:32px; padding:4px 12px; border:1px solid var(--line); border-radius:999px; font-size:14px; }
+.vocab-topics button[aria-pressed=true] { background:var(--ink); color:var(--lime); }
+.vocab-topic > summary { color:#516759; }
+
+.vocab-topic > summary .topic-study { padding:4px 12px; min-height:30px; font-size:13px; border-radius:999px; }
+
+.vocab-topic > .vocab-tools { justify-content: flex-end; margin: 0 0 8px; }
