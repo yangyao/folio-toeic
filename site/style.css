@@ -147,3 +147,17 @@ main[data-page=session] + .settings { display: none; }
 .media-sound audio {display:block;max-width:100%}
 .media-sound[data-loading]::before {position:absolute;bottom:-4px;left:0;width:min(300px,100%);height:3px}
 .media-retry {border:1px solid var(--line)}
+
+header #learner-name {
+  min-width: 0;
+  max-width: min(35%, 15rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+}
+.cloud-bar:has(#cloud-status:empty:not(.sk-inline)):has(#cloud-action[hidden]) { display: none; }
+@media (max-width: 700px) {
+  header nav { order: 1; }
+  header #learner-name { max-width: 46%; padding-inline: 8px; }
+}
