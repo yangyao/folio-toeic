@@ -30,3 +30,15 @@ test('daily practice fills with new questions and leaves future reviews alone', 
   recordQuestionReview(state,'future',true,601000);
   assert.ok(state.questionReview.future.due>601000);
 });
+
+test('practice only blanks a matching term and avoids ambiguous answer options',async()=>{
+  const {sentenceWithTerm,meaningOptions}=await import('../site/vocabulary.js');
+  const term={term:'follow up',meaning:'跟进'};
+  assert.deepEqual(sentenceWithTerm(term.term,'We will Follow up with the client.'),{
+    original:'We will Follow up with the client.',blank:'We will _____ with the client.'
+  });
+  assert.equal(sentenceWithTerm('port','We will report the issue.'),null);
+  assert.equal(sentenceWithTerm('client','The client ------- tomorrow.'),null);
+  const options=meaningOptions(term,[{term:'a',meaning:'跟进客户'},{term:'b',meaning:'安排'},{term:'c',meaning:'延期'}],()=>0.5);
+  assert.deepEqual(new Set(options),new Set(['跟进','安排','延期']));
+});

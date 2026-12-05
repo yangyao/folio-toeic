@@ -177,3 +177,11 @@ header #learner-name {
 #learner-list button { min-height:44px; text-align:left; overflow-wrap:anywhere; border:1px solid var(--line); }
 #learner-list button[aria-pressed=true] { background:var(--lime); }
 #learner-list-status:empty:not(.sk-inline) { display:none; }
+
+.review-progress { color:#52685d; font-variant-numeric:tabular-nums; }
+.review-card { min-height:280px; }
+.review-card .option { min-height:52px; }
+.review-next { width:100%; margin-top:20px; min-height:52px; }
+.review-verdict { font-weight:700; }
+#word-review-answer { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+#word-review-answer input { flex:1 1 160px; min-width:0; min-height:48px; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; }

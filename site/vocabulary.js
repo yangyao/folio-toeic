@@ -36,3 +36,39 @@ export function dailyQuestions(questions, state, now = Date.now(), limit = 10) {
   const preferredIds = new Set(preferred.map(q=>q.id));
   return [...due,...preferred,...fresh.filter(q=>!preferredIds.has(q.id))].slice(0,limit);
 }
+
+export function sentenceWithTerm(term, ...sources) {
+  const escaped = term.trim().split(/\s+/).map(word=>word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+');
+  if (!escaped) return null;
+  const pattern = new RegExp('(^|[^A-Za-z0-9])'+escaped+'(?![A-Za-z0-9])','gi');
+  for (const source of sources) {
+    for (const sentence of (source || '').split(/(?<=[.!?])\s+|\n+/)) {
+      const original=sentence.trim();
+      if(original.length>350 || /_{2,}|-{3,}/.test(original))continue;
+      const blank=original.replace(pattern,'$1_____');
+      if(blank!==original)return {original,blank};
+    }
+  }
+  return null;
+}
+
+export function meaningOptions(card, entries, random=Math.random) {
+  const answers = new Map();
+  const correct=normalizeTerm(card.meaning);
+  for(const entry of entries){
+    const meaning=normalizeTerm(entry.meaning);
+    if(meaning && meaning!==correct && normalizeTerm(entry.term)!==normalizeTerm(card.term) &&
+       !meaning.includes(correct) && !correct.includes(meaning)){
+      answers.set(meaning,entry.meaning);
+    }
+  }
+  const shuffle=items=>{
+    for(let i=items.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [items[i],items[j]]=[items[j],items[i]];
+    }
+    return items;
+  };
+  const distractors=shuffle([...answers.values()]).slice(0,3);
+  return distractors.length>=2?shuffle([card.meaning,...distractors]):[];
+}

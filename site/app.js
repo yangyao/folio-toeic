@@ -1,4 +1,4 @@
-import {schedule,dueCards,normalizeTerm,recordQuestionReview,dailyQuestions} from './vocabulary.js';
+import {schedule,dueCards,normalizeTerm,recordQuestionReview,dailyQuestions,sentenceWithTerm,meaningOptions} from './vocabulary.js';
 import {dayKey,relativeDay,recordAnswer,recordFinish,dayStats,weekStats} from './journal.js';
 import {cloudProgress} from './cloud.js';
 import {newId} from './id.js';
@@ -110,7 +110,7 @@ async function askName(next=null){
 nameButton.onclick=()=>askName();
 document.querySelector('#learner-cancel').onclick=()=>dialog.close();
 function activate(name,data){
-  state=data.state;activeCard=null;revealed=false;selectedDay=null;
+  state=data.state;activeCard=null;reviewRound=null;reviewFeedback=null;revealed=false;selectedDay=null;
   cloud.use(name,data.revision);nameButton.textContent=name+' · 切换';
   rememberedName=name;
   try{localStorage.setItem(learnerKey,name);}catch{}
@@ -297,6 +297,7 @@ function sessionView() {
 const cards = () => state.vocabulary || [];
 const sourceTitle = q => escape(bank.sets[q.set])+' · Part '+q.p+' · 第 '+q.n+' 题';
 const cardName = c => c.kind==='question' ? sourceTitle(byId.get(c.source)) : escape(c.term);
+let reviewRound=null, reviewFeedback=null, meaningBank=null;
 let activeCard=null, revealed=false, editing=null, wordSource=null, selectedTerm='';
 document.addEventListener('pointerdown',event=>{
   if(event.target.closest('button')?.dataset.action?.startsWith('word:')){
@@ -329,7 +330,7 @@ async function starterWords(trigger){
       if(addStudyWord(entry,entry.source,entry.context))added++;
       if(added===5)break;
     }
-    if(added){save();nextCard();}
+    if(added){meaningBank=entries;save();startReview();}
     else trigger.textContent='入门词卡已全部加入';
   }catch{trigger.textContent='加载失败，点此重试';}
   finally{trigger.disabled=false;}
@@ -374,6 +375,37 @@ function vocabulary(){
     ${button('从题库学 5 个词','starter-words')}<h3>全部卡片 · ${list.length}</h3>${list.slice().reverse().map(c=>`<details class="vocab-row"><summary>${cardName(c)} <small>${dueLabel(c.due)}</small></summary>
     ${c.kind==='word'?`<p>${escape(c.meaning)}</p>${byId.has(c.source)?'<p class="muted">'+sourceTitle(byId.get(c.source))+'</p>':''}${button('编辑','edit:'+c.id)}`:''}${button('移除','remove:'+c.id)}</details>`).join('')}</section>`;
 }
+function wordPrompt(card){
+  if(reviewRound.prompt?.id===card.id)return reviewRound.prompt;
+  const q=byId.get(card.source);
+  const passage=bank.groups[q?.g]?.[0];
+  const context=sentenceWithTerm(card.term,card.context,q?.stem,passage);
+  const options=card.level>0 && context?[]:meaningOptions(card,[...cards().filter(c=>c.kind==='word'),...(meaningBank||[])]);
+  return reviewRound.prompt={id:card.id,context,options};
+}
+function gradeWord(value,selected=false){
+  if(reviewFeedback || page!=='review')return;
+  const card=cards().find(c=>c.id===activeCard);
+  if(card?.kind!=='word')return;
+  const prompt=wordPrompt(card);
+  const correct=value!==null && (selected
+    ? prompt.options[value]===card.meaning
+    : normalizeTerm(value)===normalizeTerm(card.term));
+  const item=reviewRound.queue[reviewRound.index];
+  if(!item.retry){
+    schedule(card,correct);
+    save();
+    if(!correct)reviewRound.queue.splice(reviewRound.index+3,0,{id:card.id,retry:true});
+  }
+  reviewFeedback={correct};
+  render();
+  app.querySelector('[data-action=review-next]')?.focus();
+}
+app.addEventListener('submit',event=>{
+  if(event.target.id!=='word-review-answer')return;
+  event.preventDefault();
+  gradeWord(event.target.elements.answer.value);
+});
 function reviewView(){
   const card=cards().find(c=>c.id===activeCard);
   if(!card)return `<section class="setup"><h2>本轮复习完成</h2>${button('返回词汇本','vocab','primary')}</section>`;
@@ -386,15 +418,36 @@ function reviewView(){
     ${Object.entries(q.opts).map(([key,text])=>button(q.p<=2?key:key+'　'+text,'recall:'+key,'option')).join('')}`;
     back=`<b>${revealed===q.a?'答对了':'答错了'} · 正确答案 ${escape(q.a)}</b><p>${escape(q.opts[q.a])}</p><p>${escape(q.exp)}</p>`;
   }else{
-    front=`<h2 class="english">${escape(card.term)}</h2>${button('查看释义','flip','primary')}`;
-    back=`<h2 class="english">${escape(card.term)}</h2><p>${escape(card.meaning)}</p>${card.context?`<p class="muted">${escape(card.context)}</p>`: ''}${q?`<small>${sourceTitle(q)}</small>`: ''}`;
+    const {context,options}=wordPrompt(card);
+    front=options.length
+      ? `<p class="muted">选择词义</p><h2 class="english">${escape(card.term)}</h2>${options.map((option,i)=>button(option,'word-answer:'+i,'option')).join('')}`
+      : `<p class="muted">${context?'原句填空':'根据释义写出英文'}</p>${context?`<p class="english">${escape(context.blank)}</p>`:''}<p>${escape(card.meaning)}</p><form id="word-review-answer"><input name="answer" aria-label="英文答案" required autocomplete="off" autocapitalize="none" spellcheck="false"><button class="primary">提交答案</button></form>`;
+    front+=button('不会','word-skip');
+    back=`<p class="review-verdict" role="status">${reviewFeedback?.correct?'答对了':'正确答案'}</p><h2 class="english">${escape(card.term)}</h2><p>${escape(card.meaning)}</p>${context?`<p class="muted">${escape(context.original)}</p>`:''}${q?`<small>${sourceTitle(q)}</small>`:''}`;
   }
-  return `<section class="setup">${button('← 词汇本','vocab','back-link')}<article class="panel review-card">${revealed?back:front}
-    ${revealed?(card.kind==='word'?button('忘记了','rate:miss')+button('记住了','rate:ok','primary'):button('下一张','review','primary')):''}</article></section>`;
+  const done=card.kind==='word'?Boolean(reviewFeedback):Boolean(revealed);
+  return `<section class="setup">${button('← 词汇本','vocab','back-link')}
+    <p class="review-progress">${reviewRound.queue[reviewRound.index].retry?'再练一次 · ':''}${reviewRound.index+1} / ${reviewRound.queue.length}</p>
+    <article class="panel review-card">${done?back:front}
+    ${done?button('下一张','review-next','primary review-next'):''}</article></section>`;
+}
+async function startReview(){
+  const learner=cloud.name;
+  if(!meaningBank){
+    try{
+      const response=await fetch('data/starter-words.json',{signal:AbortSignal.timeout(8000)});
+      if(response.ok)meaningBank=await response.json();
+    }catch{} // Existing cards can still be reviewed when the starter list is unavailable.
+  }
+  if(page!=='vocab' || cloud.name!==learner)return;
+  reviewRound={queue:dueCards(cards()).slice(0,5).map(c=>({id:c.id})),index:0};
+  nextCard();
 }
 function nextCard(){
-  activeCard=dueCards(cards())[0]?.id;
-  revealed=false;navigate('review');
+  activeCard=reviewRound.queue[reviewRound.index]?.id;
+  reviewRound.prompt=null;
+  reviewFeedback=null;revealed=false;
+  navigate('review');
 }
 function repeatMiss(id){
   const card=cards().find(c=>c.kind==='question' && c.source===id);
@@ -443,7 +496,10 @@ function tick(){
 let renderVersion=0;
 function detailsForPage(){
   if(page==='session')return [state.session?.ids[state.session.i]];
-  if(page==='review')return [cards().find(c=>c.id===activeCard)?.source];
+  if(page==='review'){
+    const card=cards().find(c=>c.id===activeCard);
+    return card?.kind==='question' || (card?.level>0 && !sentenceWithTerm(card.term,card.context))?[card.source]:[];
+  }
   if(page==='wrong')return wrong().slice(0,wrongLimit).map(q=>q.id);
   if(page==='result')return state.last.ids;
   return [];
@@ -533,13 +589,14 @@ document.addEventListener('click',e=>{
       if(entry && addStudyWord(entry,q.id,q.stem))save();
       b.textContent='已收藏';b.disabled=true;break;
     }
-    case 'review':nextCard();break;
-    case 'flip':revealed=true;render();break;
+    case 'review':void startReview();break;
+    case 'review-next':reviewRound.index++;nextCard();break;
+    case 'word-answer':gradeWord(Number(value),true);break;
+    case 'word-skip':gradeWord(null);break;
     case 'recall':{
       const c=cards().find(c=>c.id===activeCard);
       schedule(c,byId.get(c.source).a===value);save();revealed=value;render();break;
     }
-    case 'rate':schedule(cards().find(c=>c.id===activeCard),value==='ok');save();nextCard();break;
     case 'vocab':case 'home':case 'wrong':case 'bank':navigate(action);break;
     case 'day':selectedDay=value;render();document.querySelector('[data-action="day:'+value+'"]')?.focus({preventScroll:true});break;
     case 'pick-set':document.querySelector('#set-dialog').showModal();break;
