@@ -617,12 +617,13 @@ function gradeReviewCard(card,correct){
   render();
   app.querySelector('[data-action=review-next]')?.focus();
 }
-function reviewProgress(round){
+function reviewProgress(round,showGroup=false){
+  const group=showGroup?roundGroupName(round):'';
   const main=round.queue.filter(item=>!item.retry);
   const completed=main.filter(item=>item.correct!==undefined).length;
   const retryPending=round.queue.filter(item=>item.retry&&item.correct===undefined).length;
   return `<div class="review-progress">
-    <div class="review-progress-label"><b>本轮进度</b><span>首轮已答 ${completed} / ${main.length} 词${retryPending?` · 待重练 ${retryPending} 词`:''}</span></div>
+    <div class="review-progress-label"><b>本轮进度</b><span>${group?`学习中：${escape(group)} · `:''}首轮已答 ${completed} / ${main.length} 词${retryPending?` · 待重练 ${retryPending} 词`:''}</span></div>
     <div class="review-steps" aria-hidden="true">${main.map(item=>`<i class="${item.correct===undefined?'':item.correct?'passed':'missed'}"></i>`).join('')}</div>
   </div>`;
 }
@@ -639,7 +640,7 @@ function reviewView(){
   if(!card){
     const main=reviewRound.queue.filter(item=>!item.retry);
     const retries=reviewRound.queue.filter(item=>item.retry && item.correct);
-    return `<section class="setup"><h2>本轮复习完成</h2>${reviewProgress(reviewRound)}<p>首次答对 ${main.filter(item=>item.correct).length} / ${main.length} 词${retries.length?' · 重练答对 '+retries.length+' 词':''}</p>${button('返回词汇本','vocab','primary')}</section>`;
+    return `<section class="setup"><h2>本轮复习完成</h2>${reviewProgress(reviewRound,true)}<p>首次答对 ${main.filter(item=>item.correct).length} / ${main.length} 词${retries.length?' · 重练答对 '+retries.length+' 词':''}</p>${button('返回词汇本','vocab','primary')}</section>`;
   }
   const item=currentReviewItem();
   const q=byId.get(card.source);
@@ -660,7 +661,7 @@ function reviewView(){
   }
   const done=item.correct!==undefined;
   return `<section class="setup">${button('← 词汇本','vocab','back-link')}
-    ${reviewProgress(reviewRound)}
+    ${reviewProgress(reviewRound,true)}
     ${item.retry?'<p class="muted">重练错词</p>':''}
     <article class="panel review-card">${done?back:front}
     ${done?button(reviewRound.index+1===reviewRound.queue.length?'完成本轮':'下一张','review-next','primary review-next'):''}</article></section>`;
