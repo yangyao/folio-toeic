@@ -1,39 +1,27 @@
 # Folio 托业模考
 
-以完整试卷为单位的托业练习网站。支持分段计时、错题回顾、iPhone 主屏幕启动，以及按名字保存的云端学习档案。
+想完整计时做一套托业，或用碎片时间练一个 Part，都可以直接在手机或电脑浏览器上开始。做完看解析，把没掌握的题和词组留到下次复习。
 
-## 本地运行
+**[打开 Folio，开始练习](https://toeic.phpman.top)**
 
-通过以下命令准备个人学习素材并启动网站。导入的题目、图片和音频沿用各自来源的使用说明。
+## 选一种方式开始
 
-```sh
-npm ci
-git clone --depth 1 https://github.com/hairi0226/toeic-trainer references/toeic-trainer
-mkdir -p references
-curl -fL https://github.com/shinerio/toeic-go/releases/download/v0.3.0/resources-full.zip -o references/full.zip
-python3 -m venv .venv
-.venv/bin/pip install Pillow
-.venv/bin/python tools/import_bank.py
-npm run dev
-```
+| 你想做什么 | 在哪里开始 |
+| --- | --- |
+| 模拟一场完整考试 | 选卷后点「整卷」。听力 100 题、45 分钟，阅读 100 题、75 分钟。 |
+| 集中练一个薄弱部分 | 选卷后点「听力」「阅读」或「单项」，也可以在「补充练习」里按套题和题型选题。 |
+| 看错在哪里 | 交卷后查看成绩和解析，在「错题本」里重练。 |
+| 把容易忘的内容记下来 | 把单词、词组或错题加入「词汇本」，到期后翻卡复习。答错的卡片会更早再出现。 |
+| 看今天练了多少 | 首页「今日学习」显示当天作答、近七天打卡和连续学习天数。 |
 
-导入脚本会裁出 Test 01–10 每道照片题的独立图片。发行包缺少的七张扫描页取自 [原始精读解析包](https://github.com/TastyHeadphones/TOEIC/tree/219d18b483ee24e089bd0d608768c2a541f9fc26)，缓存在 references/listening-pages。
+## 练到一半，换台设备继续
 
-浏览器打开 http://127.0.0.1:8765 。开发服务将进度请求转发到正式站 D1，请使用独立的测试名字。
+打开网站就能浏览试卷。第一次开始做题时填一个学习者名字即可，不用注册。成绩、错题、词汇本和打卡记录会随进度保存。换手机或电脑后，输入同一个名字就能继续。
 
-## Cloudflare
+同名会打开同一份档案，知道名字的人都能查看和修改记录。正在计时的试卷在离开页面后仍会继续计时。
 
-Worker 同时提供静态站点与进度 API，D1 绑定名为 DB。自行部署时，请在自己的账户创建 D1 并将配置中的 database_id 更新为对应 ID。准备好 site/data 后，运行以下命令应用数据库结构并发布。
+## 反馈与自建
 
-```sh
-npx wrangler d1 migrations apply DB --remote
-npx wrangler deploy
-```
+遇到题目、音频或图片对不上的情况，可以在反馈时附上试卷名、Part 和题号。[提交问题](https://github.com/yangyao/folio-toeic/issues)
 
-在 iPhone 的 Safari 打开部署网址，选择“分享 → 添加到主屏幕”。首次做题时输入名字，换设备输入同名即可续做。同名档案允许共享读写。
-
-大陆访客打开主站页面时会跳转至 CN_LEARNER_ORIGIN 配置的镜像。当前使用已验证的 HTTP 穿透地址，后续可直接换成 HTTPS 地址。所有入口的 /api/learner 请求都需到同一个 D1。
-
-## 内网镜像更新
-
-Mac mini 上的用户级 launchd 任务 `com.yangyao.toeic-update` 每 5 分钟检查 GitHub main；登录时也会检查。发布的代码应提交并推送至 main。更新器在临时目录安装生产依赖、运行测试、启动候选服务并探测 D1 接口，再快进镜像工作区，重启 `com.yangyao.toeic-site`。存在本地改动时跳过；题库导入脚本变动时重新生成镜像素材。日志位于 `~/Library/Logs/folio-toeic-update.log`。
+希望在自己的设备上运行或部署，可以查看[本地运行与部署](docs/setup.md)，其中也列出了题库素材来源和导入方式。
