@@ -19,4 +19,4 @@ createServer(async(req,res)=>{
     res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');
     createReadStream(file).pipe(res);
   } catch {res.writeHead(404).end();}
-}).listen(Number(process.env.PORT||8765),'0.0.0.0',()=>console.log('Folio local server ready'));
+}).listen(Number(process.env.PORT||8765),(process.env.HOST||'0.0.0.0'),()=>console.log('Folio local server ready'));
