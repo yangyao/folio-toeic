@@ -258,6 +258,5 @@ body[data-page="session"] #passage { max-height:min(50dvh, 520px); overflow-y:au
 .vocab-topics button[aria-pressed=true] { background:var(--ink); color:var(--lime); }
 .vocab-topic > summary { color:#516759; }
 
-.vocab-topic > summary .topic-study { padding:4px 12px; min-height:30px; font-size:13px; border-radius:999px; }
-
-.vocab-topic > .vocab-tools { justify-content: flex-end; margin: 0 0 8px; }
+.vocab-topic > .panel { margin: 4px 0 16px; }
+.vocab-topic > .panel .metric { font-size: 40px; }
