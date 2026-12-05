@@ -34,7 +34,7 @@ for q in db.execute("""SELECT q.*, a.file_name FROM questions q LEFT JOIN audio_
     sets[key] = f'Test {test:02}' if test else '拓展專項'
     questions.append(dict(id=q["id"],set=key,p=q["part"],n=q["q_no"],g=q["passage_id"],
                           stem=q["stem_md"],opts=json.loads(q["options_json"]),a=q["answer"],
-                          exp=q["explanation_md"],audio=q["file_name"],imgs=json.loads(q["image_files_json"])))
+                          exp=q["explanation_md"],vocab=json.loads(q["vocab_json"]),audio=q["file_name"],imgs=json.loads(q["image_files_json"])))
 photos = prepare_photos(target / "images", root / "references/listening-pages")
 classic_photos = [q for q in questions if q["p"] == 1 and q["set"] in {f"go-{n}" for n in range(1, 11)}]
 assert {q["id"] for q in classic_photos} == set(photos)

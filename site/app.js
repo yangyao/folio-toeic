@@ -1,4 +1,4 @@
-import {schedule,dueCards,normalizeTerm} from './vocabulary.js';
+import {schedule,dueCards,normalizeTerm,recordQuestionReview,dailyQuestions} from './vocabulary.js';
 import {dayKey,relativeDay,recordAnswer,recordFinish,dayStats,weekStats} from './journal.js';
 import {cloudProgress} from './cloud.js';
 import {newId} from './id.js';
@@ -100,7 +100,7 @@ learnerForm.onsubmit=async event=>{
     activate(name,data);dialog.close();
     if(imported)save();
     const next=afterSelect;afterSelect=null;
-    if(next && !state.session)next();else navigate('home');
+    if(next && (!state.session || page==='vocab'))next();else navigate('home');
   }catch{document.querySelector('#learner-error').textContent='未能打开云端档案，请重试。';}
   finally{submit.disabled=false;learnerForm.removeAttribute('aria-busy');learnerForm.elements.name.readOnly=false;}
 };
@@ -126,7 +126,7 @@ let renderedDay;
 function activityTitle(entry) {
   const title=bank.sets[byId.get(entry.first)?.set] || '练习';
   if(entry.mode==='retry')return '错题复习';
-  const mode={full:'整卷模考',reading:'阅读模考',listening:'听力模考',practice:'补充练习'}[entry.mode] || ('Part '+entry.mode+' 模考');
+  const mode={full:'整卷模考',reading:'阅读模考',listening:'听力模考',practice:'补充练习',daily:'今日练习'}[entry.mode] || ('Part '+entry.mode+' 模考');
   return escape(title)+' · '+escape(mode);
 }
 function journalCard() {
@@ -161,7 +161,7 @@ function home() {
   const active = state.session;
   const title = active ? bank.sets[byId.get(active.ids[0]).set] : next[1];
   const list = papers.map(([id,name]) => `<button class="set" data-action="paper:${id}"><b>${escape(name)}</b><span>${latest[id] ? '最近成绩 '+Number(latest[id].score)+'/200' : '200 题 · 120 分钟'}　→</span></button>`).join('');
-  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">${active?'进行中':'模拟考试'}</div><h1>${escape(title)}</h1><p>${active ? '第 '+(Number(active.i)+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('选择考试范围　→','paper:'+next[0],'primary')}</section>${journalCard()}<div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
+  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">${active?'进行中':'模拟考试'}</div><h1>${escape(title)}</h1><p>${active ? '第 '+(Number(active.i)+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('选择考试范围　→','paper:'+next[0],'primary')}</section>${journalCard()}<section class="panel journal"><div class="heading"><h2>今日练习</h2>${button('开始练习','daily','primary')}</div><p>最多 10 题，先复习到期错题，再练新题。</p></section><div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
 }
 function segments(label,group,items,current) {
   return `<fieldset class="segments ${group}"><legend>${label}</legend><div>${items.map(([value,text])=>
@@ -252,7 +252,7 @@ function sessionView() {
     const cls=reveal&&k===q.a?'correct':choice===k?(reveal?'incorrect':'chosen'):'';
     return `<button class="option ${cls}" aria-pressed="${choice===k}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'':escape(v)}</button>`;
   }).join('');
-  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${Number(s.i)+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?audioPlayer(q.audio):''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}${vocabTools(q,reveal && choice!==q.a)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
+  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${Number(s.i)+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?audioPlayer(q.audio):''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}${vocabTools(q,reveal)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
 const cards = () => state.vocabulary || [];
 const sourceTitle = q => escape(bank.sets[q.set])+' · Part '+q.p+' · 第 '+q.n+' 题';
@@ -265,12 +265,34 @@ document.addEventListener('pointerdown',event=>{
 });
 const wordDialog=document.querySelector('#word-dialog');
 const form=document.querySelector('#word-form');
-function addQuestionButton(q){
-  return cards().some(c=>c.kind==='question' && c.source===q.id)
-    ? '<span class="muted">已加入词汇本</span>' : button('收藏错题','collect:'+q.id);
+function addStudyWord(entry,source,context=''){
+  if(cards().some(c=>c.kind==='word' && normalizeTerm(c.term)===normalizeTerm(entry.term)))return false;
+  (state.vocabulary ||= []).push({id:newId(),kind:'word',term:entry.term,meaning:entry.meaning,
+    context,source,due:Date.now(),level:0,misses:0});
+  return true;
 }
-function vocabTools(q,miss){
-  return `<div class="vocab-tools">${button('＋ 记词','word:'+q.id)}${miss?addQuestionButton(q):''}</div>`;
+function vocabTools(q,showSuggestions){
+  const suggestions=showSuggestions?(q.vocab||[]):[];
+  return `<div class="vocab-tools">${button('＋ 记词','word:'+q.id)}</div>${suggestions.length?`<details class="vocab-row"><summary>本题词汇 · ${suggestions.length}</summary>${suggestions.map((entry,index)=>
+    `<div class="term-suggestion"><div><b>${escape(entry.term)}</b><br>${escape(entry.meaning)}</div>${button('＋ 收藏','study-word:'+q.id+':'+index)}</div>`).join('')}</details>`:''}`;
+}
+async function starterWords(trigger){
+  trigger.disabled=true;
+  const learner=cloud.name;
+  try{
+    const response=await fetch('data/starter-words.json',{signal:AbortSignal.timeout(20000)});
+    if(!response.ok)throw Error(response.status);
+    const entries=await response.json();
+    if(cloud.name!==learner || page!=='vocab')return;
+    let added=0;
+    for(const entry of entries){
+      if(addStudyWord(entry,entry.source,entry.context))added++;
+      if(added===5)break;
+    }
+    if(added){save();nextCard();}
+    else trigger.textContent='入门词卡已全部加入';
+  }catch{trigger.textContent='加载失败，点此重试';}
+  finally{trigger.disabled=false;}
 }
 function openWord(source,card){
   editing=card?.id;
@@ -309,7 +331,7 @@ function vocabulary(){
   return `<section class="setup"><div class="heading"><h2>词汇本</h2>${button('＋ 添加词条','word')}</div>
     <section class="panel"><b class="metric">${due.length}</b> 张待复习
     <div>${due.length?button('开始复习','review','primary'):list.length?dueLabel(next):'还没有词条'}</div></section>
-    <h3>全部卡片 · ${list.length}</h3>${list.slice().reverse().map(c=>`<details class="vocab-row"><summary>${cardName(c)} <small>${dueLabel(c.due)}</small></summary>
+    ${button('从题库学 5 个词','starter-words')}<h3>全部卡片 · ${list.length}</h3>${list.slice().reverse().map(c=>`<details class="vocab-row"><summary>${cardName(c)} <small>${dueLabel(c.due)}</small></summary>
     ${c.kind==='word'?`<p>${escape(c.meaning)}</p>${byId.has(c.source)?'<p class="muted">'+sourceTitle(byId.get(c.source))+'</p>':''}${button('编辑','edit:'+c.id)}`:''}${button('移除','remove:'+c.id)}</details>`).join('')}</section>`;
 }
 function reviewView(){
@@ -325,7 +347,7 @@ function reviewView(){
     back=`<b>${revealed===q.a?'答对了':'答错了'} · 正确答案 ${escape(q.a)}</b><p>${escape(q.opts[q.a])}</p><p>${escape(q.exp)}</p>`;
   }else{
     front=`<h2 class="english">${escape(card.term)}</h2>${button('查看释义','flip','primary')}`;
-    back=`<h2 class="english">${escape(card.term)}</h2><p>${escape(card.meaning)}</p>`;
+    back=`<h2 class="english">${escape(card.term)}</h2><p>${escape(card.meaning)}</p>${card.context?`<p class="muted">${escape(card.context)}</p>`: ''}${q?`<small>${sourceTitle(q)}</small>`: ''}`;
   }
   return `<section class="setup">${button('← 词汇本','vocab','back-link')}<article class="panel review-card">${revealed?back:front}
     ${revealed?(card.kind==='word'?button('忘记了','rate:miss')+button('记住了','rate:ok','primary'):button('下一张','review','primary')):''}</article></section>`;
@@ -342,7 +364,10 @@ function finish(date=new Date()) {
   const s=state.session;
   if(!s)return;
   for(const id of s.ids) state.latest[id]=byId.get(id).a===s.answers[id];
-  if(s.exam)for(const id of Object.keys(s.answers))if(!state.latest[id])repeatMiss(id);
+  if(s.exam)for(const id of Object.keys(s.answers)){
+    recordQuestionReview(state,id,state.latest[id]);
+    if(!state.latest[id])repeatMiss(id);
+  }
   recordFinish(state,s.ids.filter(id=>state.latest[id]).length,date);
   state.last={ids:s.ids,answers:s.answers,mode:s.mode,exam:s.exam};
   if(s.mode==='full'){
@@ -443,8 +468,8 @@ document.addEventListener('click',e=>{
     return;
   }
   if(!b.dataset.action && !b.dataset.nav)return;
-  const [action,value]=(b.dataset.action||b.dataset.nav||'').split(':');
-  if(!cloud.name && ['begin','practice','retry','word','review'].includes(action)){
+  const [action,value,index]=(b.dataset.action||b.dataset.nav||'').split(':');
+  if(!cloud.name && ['begin','practice','retry','word','review','daily','starter-words'].includes(action)){
     void askName(()=>b.click());return;
   }
   const s=state.session;
@@ -454,11 +479,20 @@ document.addEventListener('click',e=>{
     case 'more-wrong':wrongLimit+=20;render();break;
     case 'edit':{const c=cards().find(c=>c.id===value);openWord(c.source,c);break;}
     case 'remove':if(confirm('从词汇本中移除这张卡片？')){state.vocabulary=cards().filter(c=>c.id!==value);save();render();}break;
-    case 'collect':
-      if(!cards().some(c=>c.kind==='question' && c.source===value)){
-        (state.vocabulary ||= []).push({id:newId(),kind:'question',source:value,due:Date.now(),level:0,misses:1});save();
-      }
-      b.disabled=true;b.textContent='已加入词汇本';break;
+    case 'daily':{
+      const ordered=[...all.filter(q=>q.set!=='go-0'),...all.filter(q=>q.set==='go-0')];
+      const round=dailyQuestions(ordered,state);
+      if(round.length)start(round,false,'daily');
+      else alert('今天没有到期错题或未做的新题。');
+      break;
+    }
+    case 'starter-words':void starterWords(b);break;
+    case 'study-word':{
+      const q=byId.get(value);
+      const entry=q?.vocab?.[Number(index)];
+      if(entry && addStudyWord(entry,q.id,q.stem))save();
+      b.textContent='已收藏';b.disabled=true;break;
+    }
     case 'review':nextCard();break;
     case 'flip':revealed=true;render();break;
     case 'recall':{
@@ -480,7 +514,11 @@ document.addEventListener('click',e=>{
     case 'answer':{
       const id=s.ids[s.i];s.answers[id]=value;
       recordAnswer(state,byId.get(id),value);
-      if(!s.exam){state.latest[id]=byId.get(id).a===value;if(!state.latest[id])repeatMiss(id);}
+      if(!s.exam){
+        state.latest[id]=byId.get(id).a===value;
+        recordQuestionReview(state,id,state.latest[id]);
+        if(!state.latest[id])repeatMiss(id);
+      }
       save();
       if(s.exam){
         for(const option of document.querySelectorAll('.option')){
