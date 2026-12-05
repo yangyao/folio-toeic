@@ -4,7 +4,7 @@ import {pipeline} from 'node:stream/promises';
 import {createReadStream} from 'node:fs';
 import {stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
-import learner from '../api/learner.js';
+import learner from './learner-proxy.js';
 const root=resolve('site');
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.ogg':'audio/ogg','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
 createServer(async(req,res)=>{
