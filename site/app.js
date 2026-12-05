@@ -261,7 +261,7 @@ function library() {
   const list=(() => {
     const cats=[['模拟试卷',id=>/^go-(?:[1-9]|10)$/.test(id)],
       ['专项练习',id=>id==='go-0'||/^go-(?:1[1-9]|2[0-5])$/.test(id)||id.startsWith('p')],
-      ['日常练习',id=>id.startsWith('day')]];
+      ['迷你试卷',id=>id.startsWith('day')]];
     let out='';
     for(const [label,match] of cats){
       const rows=Object.entries(bank.sets).filter(([id])=>match(id));

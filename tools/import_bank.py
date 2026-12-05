@@ -69,7 +69,7 @@ for q in classic_photos:
 
 for file in sorted((root / "references/toeic-trainer/data/sets").glob("*.json")):
     unit = json.loads(file.read_text())
-    sets[unit["id"]] = unit["title"]
+    sets[unit["id"]] = f'迷你试卷 {unit["day"]:02}' if "day" in unit else unit["title"]
     for group in unit["groups"]:
         groups[group["id"]] = ["\n\n".join(p["title"]+"\n"+p["text"] for p in group["passages"]),[]]
         for q in group["questions"]:
