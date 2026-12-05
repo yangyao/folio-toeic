@@ -63,3 +63,42 @@
 .set-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; max-height: 60dvh; overflow: auto; padding: 4px; }
 .set-list button { min-height: 44px; text-align: left; }.set-list [aria-pressed=true] { background: var(--lime); }
 @media(max-width:700px){.setup > .primary { width:100%; }.setup > h1 {font-size:48px;}.settings {margin-bottom:24px;}}
+
+/* Keep the control hierarchy and reading measure consistent across screens. */
+.setup > h1 { font-size: clamp(38px, 5vw, 58px); margin: 8px 0 24px; }
+.scope > div, .library-part > div { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
+.section-part > div {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 0 18px; background: transparent; padding: 0; border-radius: 0;
+}
+.section-part span {
+  display: flex; justify-content: flex-start; align-items: center; gap: 12px;
+  min-height: 48px; padding: 8px 10px; border-radius: 0; border-bottom: 1px solid var(--line);
+}
+.section-part small { font: 12px ui-monospace, monospace; color: #52685d; white-space: nowrap; }
+.section-part b { font-weight: 500; }
+.section-part input:checked + span { background: #e6edda; color: var(--ink); box-shadow: inset 3px 0 var(--ink); }
+.setup-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.setup-foot p { margin: 0; }
+.setup-foot .primary { flex-shrink: 0; }
+main[data-page=session] { max-width: 850px; }
+main:is([data-page=result],[data-page=wrong]), main:not([data-page=home]) + .settings { max-width: 680px; }
+main[data-page=session] + .settings { max-width: 850px; }
+main[data-page=result] details { border-top: 1px solid var(--line); margin: 0; padding: 8px 0; }
+.letter-options { display: grid; grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; gap: 8px; margin: 12px 0; }
+.letter-options .option { margin: 0; justify-content: center; align-items: center; }
+.columns { align-items: start; }
+@media(min-width:701px) {
+  .journal { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-content: start; }
+  .journal > .heading, .journal > p, .journal > details { grid-column: 1; }
+  .journal > .week-strip { grid-column: 2; grid-row: 1 / 4; width: 100%; margin: 0; align-self: start; }
+}
+@media(max-width:700px) {
+  .section-part > div { gap: 0 8px; }
+  .section-part span { gap: 6px; padding: 6px; }
+  .section-part b { font-size: 15px; }
+  .section-part small { font-size: 11px; }
+  .setup-foot { align-items: stretch; flex-direction: column; }
+  .library-part span { padding-inline: 3px; }
+}
+main[data-page=session] + .settings { display: none; }

@@ -78,8 +78,8 @@ function home() {
   return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">${active?'进行中':'模拟考试'}</div><h1>${escape(title)}</h1><p>${active ? '第 '+(active.i+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('选择考试范围　→','paper:'+next[0],'primary')}</section>${journalCard()}<div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
 }
 function segments(label,group,items,current) {
-  return `<fieldset class="segments"><legend>${label}</legend><div>${items.map(([value,text])=>
-    `<label><input type="radio" name="${group}" value="${value}" ${value===current?'checked':''}><span>${escape(text)}</span></label>`
+  return `<fieldset class="segments ${group}"><legend>${label}</legend><div>${items.map(([value,text])=>
+    `<label><input type="radio" name="${group}" value="${value}" ${value===current?'checked':''}><span>${group==='section-part'?`<small>Part ${value}</small><b>${escape(names[Number(value)])}</b>`:escape(text)}</span></label>`
   ).join('')}</div></fieldset>`;
 }
 function briefing() {
@@ -94,8 +94,7 @@ function briefing() {
     ${section==='part'?segments('选择题型','section-part',parts,scope):''}
     <div class="exam-total"><b>${pool.length} 题</b><span>${duration}</span></div>
     ${scope==='full'?'<dl class="exam-order"><div><dt>听力</dt><dd>100 题 · 45 分钟</dd></div><div><dt>阅读</dt><dd>100 题 · 75 分钟</dd></div></dl>':''}
-    <p class="muted">${scope==='full'?'听力交卷后锁定。':''}离开后继续计时。</p>
-    ${button('开始考试','begin','primary')}</section>`;
+    <div class="setup-foot"><p class="muted">${scope==='full'?'听力交卷后锁定。':''}离开后继续计时。</p>${button('开始考试','begin','primary')}</div></section>`;
 }
 function library() {
   const available=[...new Set(all.filter(q=>q.set===set).map(q=>q.p))].sort();
@@ -133,7 +132,7 @@ function sessionView() {
     const cls=reveal&&k===q.a?'correct':choice===k?(reveal?'incorrect':'chosen'):'';
     return `<button class="option ${cls}" aria-pressed="${choice===k}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'':escape(v)}</button>`;
   }).join('');
-  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
+  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
 function finish(date=new Date()) {
   const s=state.session;
@@ -165,6 +164,7 @@ function tick(){
   if(clock)clock.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 }
 function render(){
+  app.dataset.page=page;
   clearInterval(timer);
   document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page));
   if(page==='brief')app.innerHTML=briefing();
