@@ -4,6 +4,8 @@ import sqlite3
 import zipfile
 from pathlib import Path
 
+from listening_photos import prepare_photos
+
 root = Path(__file__).resolve().parents[1]
 target = root / "site/data"
 target.mkdir(parents=True, exist_ok=True)
@@ -32,6 +34,12 @@ for q in db.execute("""SELECT q.*, a.file_name FROM questions q LEFT JOIN audio_
     questions.append(dict(id=q["id"],set=key,p=q["part"],n=q["q_no"],g=q["passage_id"],
                           stem=q["stem_md"],opts=json.loads(q["options_json"]),a=q["answer"],
                           exp=q["explanation_md"],audio=q["file_name"],imgs=json.loads(q["image_files_json"])))
+photos = prepare_photos(target / "images", root / "references/listening-pages")
+classic_photos = [q for q in questions if q["p"] == 1 and q["set"] in {f"go-{n}" for n in range(1, 11)}]
+assert {q["id"] for q in classic_photos} == set(photos)
+for q in classic_photos:
+    q["imgs"] = [photos[q["id"]]]
+
 for file in sorted((root / "references/toeic-trainer/data/sets").glob("*.json")):
     unit = json.loads(file.read_text())
     sets[unit["id"]] = unit["title"]

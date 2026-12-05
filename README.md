@@ -11,9 +11,13 @@ npm ci
 git clone --depth 1 https://github.com/hairi0226/toeic-trainer references/toeic-trainer
 mkdir -p references
 curl -fL https://github.com/shinerio/toeic-go/releases/download/v0.3.0/resources-full.zip -o references/full.zip
-python3 tools/import_bank.py
+python3 -m venv .venv
+.venv/bin/pip install Pillow
+.venv/bin/python tools/import_bank.py
 npm run dev
 ```
+
+导入脚本会裁出 Test 01–10 每道照片题的独立图片。发行包缺少的七张扫描页取自 [原始精读解析包](https://github.com/TastyHeadphones/TOEIC/tree/219d18b483ee24e089bd0d608768c2a541f9fc26)，缓存在 references/listening-pages。
 
 浏览器打开 http://127.0.0.1:8765 。本地备份使用 SQLite 文件。
 
