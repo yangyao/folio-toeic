@@ -99,7 +99,8 @@ main[data-page=result] details { border-top: 1px solid var(--line); margin: 0; p
 .columns { align-items: start; }
 @media(min-width:701px) {
   .journal { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-content: start; }
-  .journal > .heading, .journal > p, .journal > details { grid-column: 1; }
+  .journal > .heading, .journal > p:not(.week-stats), .journal > details { grid-column: 1; }
+.journal > .week-stats { grid-column: 2; align-self: start; margin-top: 0; }
   .journal > .week-strip { grid-column: 2; grid-row: 1 / 4; width: 100%; margin: 0; align-self: start; }
 }
 @media(max-width:700px) {
