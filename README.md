@@ -4,6 +4,19 @@
 
 **[打开 Folio，开始练习](https://toeic.phpman.top)**
 
+## 界面一览
+
+编辑式读书手册风格：暖白纸面、深墨绿、莱姆黄行动色，手机与电脑同一份进度。
+
+![首页](docs/screenshots/home-desktop.png)
+
+| | |
+| --- | --- |
+| ![移动端首页](docs/screenshots/home-mobile.png) | ![模拟试卷列表](docs/screenshots/set-picker-desktop.png) |
+| ![阅读理解](docs/screenshots/exam-reading-desktop.png) | ![听力作答](docs/screenshots/listening-mobile.png) |
+| ![错题本](docs/screenshots/wrong-desktop.png) | ![词汇复习](docs/screenshots/vocab-review-desktop.png) |
+| ![词汇本](docs/screenshots/vocab-desktop.png) | ![移动端菜单](docs/screenshots/drawer-mobile.png) |
+
 ## 选一种方式开始
 
 | 你想做什么 | 在哪里开始 |
