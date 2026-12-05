@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "node tools/dev.mjs",
     "build": "bash tools/build-assets.sh",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
-    "deploy:production": "wrangler deploy --config wrangler.production.jsonc"
+    "deploy": "node tools/write-version.mjs && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy:production": "node tools/write-version.mjs && wrangler deploy --config wrangler.production.jsonc"
   },
   "devDependencies": {
     "wrangler": "^4.171.0"

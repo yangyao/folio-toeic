@@ -697,3 +697,28 @@ function refreshDay(){
 }
 document.addEventListener('visibilitychange',refreshDay);
 setInterval(refreshDay,30000);
+
+// Poll the deploy version so long-lived tabs learn about new releases.
+let currentVersion='';
+const updateNotice=document.createElement('div');
+updateNotice.id='update-notice';
+updateNotice.hidden=true;
+updateNotice.setAttribute('role','status');
+updateNotice.innerHTML='<span>有新版本可用</span>';
+const reloadButton=document.createElement('button');
+reloadButton.textContent='刷新更新';
+reloadButton.onclick=()=>location.reload();
+updateNotice.append(reloadButton);
+document.body.append(updateNotice);
+async function checkVersion(){
+  try{
+    const r=await fetch('version.txt',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!r.ok)return;
+    const v=(await r.text()).trim();
+    if(!v)return;
+    if(!currentVersion){currentVersion=v;return;}
+    if(v!==currentVersion && !state.session?.exam)updateNotice.hidden=false;
+  }catch{}
+}
+checkVersion();
+setInterval(checkVersion,240000);

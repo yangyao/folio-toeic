@@ -125,6 +125,10 @@ main[data-page=result] details { border-top: 1px solid var(--line); margin: 0; p
 @keyframes cloud-pulse { 50% { opacity:.3; } }
 @media(prefers-reduced-motion:reduce){#cloud-status.saving::before{animation:none}}
 #cloud-action { padding:6px 12px; font-size:14px; border:1px solid var(--line); }
+
+#update-notice { position:fixed; z-index:9; right:16px; bottom:16px; display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--ink); color:var(--lime); font-size:14px; box-shadow:0 6px 18px rgb(17 40 30 / .25); }
+#update-notice[hidden] { display:none; }
+#update-notice button { background:var(--lime); color:#203f35; font-weight:700; padding:6px 14px; }
 #learner-name {overflow-wrap:anywhere;}
 #learner-dialog {width:min(390px,94vw);border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--paper);color:var(--ink);}
 #learner-dialog::backdrop {background:rgb(17 40 30 / .38);}
