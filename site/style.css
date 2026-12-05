@@ -185,3 +185,10 @@ header #learner-name {
 .review-verdict { font-weight:700; }
 #word-review-answer { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
 #word-review-answer input { flex:1 1 160px; min-width:0; min-height:48px; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; }
+
+.review-progress { margin: 10px 0 16px; }
+.review-progress-label { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; }
+.review-steps { display:flex; gap:5px; margin-top:8px; }
+.review-steps i { flex:1; height:6px; border-radius:4px; background:#e3e6d9; }
+.review-steps .passed { background:var(--ink); }
+.review-steps .missed { background:#c29049; }

@@ -110,7 +110,7 @@ async function askName(next=null){
 nameButton.onclick=()=>askName();
 document.querySelector('#learner-cancel').onclick=()=>dialog.close();
 function activate(name,data){
-  state=data.state;activeCard=null;reviewRound=null;reviewFeedback=null;revealed=false;selectedDay=null;
+  state=data.state;activeCard=null;reviewRound=null;reviewPrompt=null;selectedDay=null;
   cloud.use(name,data.revision);nameButton.textContent=name+' · 切换';
   rememberedName=name;
   try{localStorage.setItem(learnerKey,name);}catch{}
@@ -297,8 +297,8 @@ function sessionView() {
 const cards = () => state.vocabulary || [];
 const sourceTitle = q => escape(bank.sets[q.set])+' · Part '+q.p+' · 第 '+q.n+' 题';
 const cardName = c => c.kind==='question' ? sourceTitle(byId.get(c.source)) : escape(c.term);
-let reviewRound=null, reviewFeedback=null, meaningBank=null;
-let activeCard=null, revealed=false, editing=null, wordSource=null, selectedTerm='';
+let reviewRound=null, reviewPrompt=null, meaningBank=null;
+let activeCard=null, editing=null, wordSource=null, selectedTerm='';
 document.addEventListener('pointerdown',event=>{
   if(event.target.closest('button')?.dataset.action?.startsWith('word:')){
     selectedTerm=window.getSelection()?.toString().trim().slice(0,180) || '';
@@ -371,35 +371,50 @@ function vocabulary(){
   const next=Math.min(...list.map(c=>c.due));
   return `<section class="setup"><div class="heading"><h2>词汇本</h2>${button('＋ 添加词条','word')}</div>
     <section class="panel"><b class="metric">${due.length}</b> 张待复习
-    <div>${due.length?button('开始复习','review','primary'):list.length?dueLabel(next):'还没有词条'}</div></section>
-    ${button('从题库学 5 个词','starter-words')}<h3>全部卡片 · ${list.length}</h3>${list.slice().reverse().map(c=>`<details class="vocab-row"><summary>${cardName(c)} <small>${dueLabel(c.due)}</small></summary>
+    <div>${state.wordReview?reviewProgress(state.wordReview)+button('继续本轮','review','primary'):due.length?button('开始复习','review','primary'):list.length?dueLabel(next):'还没有词条'}</div></section>
+    ${state.wordReview?'':button('从题库学 5 个词','starter-words')}<h3>全部卡片 · ${list.length}</h3>${list.slice().reverse().map(c=>`<details class="vocab-row"><summary>${cardName(c)} <small>${dueLabel(c.due)}</small></summary>
     ${c.kind==='word'?`<p>${escape(c.meaning)}</p>${byId.has(c.source)?'<p class="muted">'+sourceTitle(byId.get(c.source))+'</p>':''}${button('编辑','edit:'+c.id)}`:''}${button('移除','remove:'+c.id)}</details>`).join('')}</section>`;
 }
 function wordPrompt(card){
-  if(reviewRound.prompt?.id===card.id)return reviewRound.prompt;
+  if(reviewPrompt?.id===card.id)return reviewPrompt;
   const q=byId.get(card.source);
   const passage=bank.groups[q?.g]?.[0];
   const context=sentenceWithTerm(card.term,card.context,q?.stem,passage);
   const options=card.level>0 && context?[]:meaningOptions(card,[...cards().filter(c=>c.kind==='word'),...(meaningBank||[])]);
-  return reviewRound.prompt={id:card.id,context,options};
+  return reviewPrompt={id:card.id,context,options};
 }
 function gradeWord(value,selected=false){
-  if(reviewFeedback || page!=='review')return;
+  if(page!=='review' || currentReviewItem()?.correct!==undefined)return;
   const card=cards().find(c=>c.id===activeCard);
   if(card?.kind!=='word')return;
   const prompt=wordPrompt(card);
   const correct=value!==null && (selected
     ? prompt.options[value]===card.meaning
     : normalizeTerm(value)===normalizeTerm(card.term));
-  const item=reviewRound.queue[reviewRound.index];
+  gradeReviewCard(card,correct);
+}
+function currentReviewItem(){
+  return reviewRound?.queue[reviewRound.index];
+}
+function gradeReviewCard(card,correct){
+  const item=currentReviewItem();
+  if(!item || item.correct!==undefined)return;
+  item.correct=correct;
   if(!item.retry){
     schedule(card,correct);
-    save();
-    if(!correct)reviewRound.queue.splice(reviewRound.index+3,0,{id:card.id,retry:true});
+    if(!correct && card.kind==='word')reviewRound.queue.splice(reviewRound.index+3,0,{id:card.id,retry:true});
   }
-  reviewFeedback={correct};
+  save();
   render();
   app.querySelector('[data-action=review-next]')?.focus();
+}
+function reviewProgress(round){
+  const main=round.queue.filter(item=>!item.retry);
+  const completed=main.filter(item=>item.correct!==undefined).length;
+  return `<div class="review-progress">
+    <div class="review-progress-label"><b>本轮进度</b><span>已答 ${completed} / ${main.length} 张</span></div>
+    <div class="review-steps" aria-hidden="true">${main.map(item=>`<i class="${item.correct===undefined?'':item.correct?'passed':'missed'}"></i>`).join('')}</div>
+  </div>`;
 }
 app.addEventListener('submit',event=>{
   if(event.target.id!=='word-review-answer')return;
@@ -408,7 +423,12 @@ app.addEventListener('submit',event=>{
 });
 function reviewView(){
   const card=cards().find(c=>c.id===activeCard);
-  if(!card)return `<section class="setup"><h2>本轮复习完成</h2>${button('返回词汇本','vocab','primary')}</section>`;
+  if(!card){
+    const main=reviewRound.queue.filter(item=>!item.retry);
+    const retries=reviewRound.queue.filter(item=>item.retry && item.correct);
+    return `<section class="setup"><h2>本轮复习完成</h2>${reviewProgress(reviewRound)}<p>首次答对 ${main.filter(item=>item.correct).length} / ${main.length} 张${retries.length?' · 重练答对 '+retries.length+' 张':''}</p>${button('返回词汇本','vocab','primary')}</section>`;
+  }
+  const item=currentReviewItem();
   const q=byId.get(card.source);
   let front,back;
   if(card.kind==='question'){
@@ -416,20 +436,21 @@ function reviewView(){
     front=`<small>${sourceTitle(q)}</small>${images(figures)}${images(q.imgs)}${q.audio?audioPlayer(q.audio):''}
     ${q.p>=5&&text?`<p class="english">${escape(text)}</p>`:''}${q.p>2?`<p class="english">${escape(q.stem)}</p>`:''}
     ${Object.entries(q.opts).map(([key,text])=>button(q.p<=2?key:key+'　'+text,'recall:'+key,'option')).join('')}`;
-    back=`<b>${revealed===q.a?'答对了':'答错了'} · 正确答案 ${escape(q.a)}</b><p>${escape(q.opts[q.a])}</p><p>${escape(q.exp)}</p>`;
+    back=`<b>${item.correct?'答对了':'答错了'} · 正确答案 ${escape(q.a)}</b><p>${escape(q.opts[q.a])}</p><p>${escape(q.exp)}</p>`;
   }else{
     const {context,options}=wordPrompt(card);
     front=options.length
       ? `<p class="muted">选择词义</p><h2 class="english">${escape(card.term)}</h2>${options.map((option,i)=>button(option,'word-answer:'+i,'option')).join('')}`
       : `<p class="muted">${context?'原句填空':'根据释义写出英文'}</p>${context?`<p class="english">${escape(context.blank)}</p>`:''}<p>${escape(card.meaning)}</p><form id="word-review-answer"><input name="answer" aria-label="英文答案" required autocomplete="off" autocapitalize="none" spellcheck="false"><button class="primary">提交答案</button></form>`;
     front+=button('不会','word-skip');
-    back=`<p class="review-verdict" role="status">${reviewFeedback?.correct?'答对了':'正确答案'}</p><h2 class="english">${escape(card.term)}</h2><p>${escape(card.meaning)}</p>${context?`<p class="muted">${escape(context.original)}</p>`:''}${q?`<small>${sourceTitle(q)}</small>`:''}`;
+    back=`<p class="review-verdict" role="status">${item.correct?'答对了':'正确答案'}</p><h2 class="english">${escape(card.term)}</h2><p>${escape(card.meaning)}</p>${context?`<p class="muted">${escape(context.original)}</p>`:''}${q?`<small>${sourceTitle(q)}</small>`:''}`;
   }
-  const done=card.kind==='word'?Boolean(reviewFeedback):Boolean(revealed);
+  const done=item.correct!==undefined;
   return `<section class="setup">${button('← 词汇本','vocab','back-link')}
-    <p class="review-progress">${reviewRound.queue[reviewRound.index].retry?'再练一次 · ':''}${reviewRound.index+1} / ${reviewRound.queue.length}</p>
+    ${reviewProgress(reviewRound)}
+    ${item.retry?'<p class="muted">重练错词</p>':''}
     <article class="panel review-card">${done?back:front}
-    ${done?button('下一张','review-next','primary review-next'):''}</article></section>`;
+    ${done?button(reviewRound.index+1===reviewRound.queue.length?'完成本轮':'下一张','review-next','primary review-next'):''}</article></section>`;
 }
 async function startReview(){
   const learner=cloud.name;
@@ -440,13 +461,20 @@ async function startReview(){
     }catch{} // Existing cards can still be reviewed when the starter list is unavailable.
   }
   if(page!=='vocab' || cloud.name!==learner)return;
-  reviewRound={queue:dueCards(cards()).slice(0,5).map(c=>({id:c.id})),index:0};
+  reviewRound=state.wordReview;
+  if(!reviewRound){
+    reviewRound={queue:dueCards(cards()).slice(0,5).map(c=>({id:c.id})),index:0};
+    if(reviewRound.queue.length){state.wordReview=reviewRound;save();}
+  }
   nextCard();
 }
 function nextCard(){
-  activeCard=reviewRound.queue[reviewRound.index]?.id;
-  reviewRound.prompt=null;
-  reviewFeedback=null;revealed=false;
+  while(currentReviewItem() && !cards().some(c=>c.id===currentReviewItem().id)){
+    reviewRound.queue.splice(reviewRound.index,1);
+  }
+  activeCard=currentReviewItem()?.id;
+  reviewPrompt=null;
+  if(!activeCard && state.wordReview){delete state.wordReview;save();}
   navigate('review');
 }
 function repeatMiss(id){
@@ -590,12 +618,12 @@ document.addEventListener('click',e=>{
       b.textContent='已收藏';b.disabled=true;break;
     }
     case 'review':void startReview();break;
-    case 'review-next':reviewRound.index++;nextCard();break;
+    case 'review-next':reviewRound.index++;nextCard();if(state.wordReview)save();break;
     case 'word-answer':gradeWord(Number(value),true);break;
     case 'word-skip':gradeWord(null);break;
     case 'recall':{
       const c=cards().find(c=>c.id===activeCard);
-      schedule(c,byId.get(c.source).a===value);save();revealed=value;render();break;
+      gradeReviewCard(c,byId.get(c.source).a===value);break;
     }
     case 'vocab':case 'home':case 'wrong':case 'bank':navigate(action);break;
     case 'day':selectedDay=value;render();document.querySelector('[data-action="day:'+value+'"]')?.focus({preventScroll:true});break;
