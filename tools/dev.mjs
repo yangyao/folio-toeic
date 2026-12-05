@@ -1,4 +1,6 @@
 import {createServer} from 'node:http';
+import {createGzip} from 'node:zlib';
+import {pipeline} from 'node:stream/promises';
 import {createReadStream} from 'node:fs';
 import {stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
@@ -17,6 +19,14 @@ createServer(async(req,res)=>{
     const file=resolve(root,'.'+(path==='/'?'/index.html':path));
     if(!file.startsWith(root+sep) || !(await stat(file)).isFile())throw Error();
     res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');
-    createReadStream(file).pipe(res);
-  } catch {res.writeHead(404).end();}
+    if (path === '/data/bank.json') {
+      res.setHeader('Vary','Accept-Encoding');
+      if (/(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers['accept-encoding'] || '')) {
+        res.setHeader('Content-Encoding','gzip');
+        await pipeline(createReadStream(file),createGzip(),res);
+        return;
+      }
+    }
+    await pipeline(createReadStream(file),res);
+  } catch {if (!res.headersSent && !res.destroyed) res.writeHead(404).end();}
 }).listen(Number(process.env.PORT||8765),(process.env.HOST||'0.0.0.0'),()=>console.log('Folio local server ready'));
