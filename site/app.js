@@ -64,10 +64,10 @@ function journalCard() {
     return items.map(item=>({...item,title:activityTitle(entry)}));
   }).sort((a,b)=>b.at-a.at);
   return `<section class="panel journal"><div class="heading"><h2>${isToday?'今日学习':date.toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+'的学习'}</h2>${stats.count?'<strong class="stamp">✓ 已打卡</strong>':''}</div>
-    <p>${stats.count?'已答 <b>'+stats.count+'</b> 题':isToday?'答一道题，点亮今天的记录。':'当天没有作答记录。'}</p>
-    ${rows.length?'<p class="muted">'+rows[0].title+' · '+rows[0].text+'</p>':''}
+    <p>${stats.count?'已答 <b>'+stats.count+'</b> 题':isToday?'今天还没有答题':'当天没有作答记录。'}</p>
+    ${rows.length?'<p class="muted">'+rows[0].title+'</p>':''}
     <div class="week-strip" aria-label="最近七天">${daysHtml}</div><p><b>本周已学 ${week} 天</b>　<span class="muted">连续 ${streak} 天</span></p>
-    ${rows.length?`<details ${isToday?'':'open'}><summary>查看学习明细</summary>${rows.map(r=>`<div class="journal-entry"><time>${clock(r.at)}</time><div><b>${r.title}</b><br>${r.text}</div></div>`).join('')}</details>`:''}</section>`;
+    ${rows.length?`<details ${isToday?'':'open'}><summary>学习记录</summary>${rows.map(r=>`<div class="journal-entry"><time>${clock(r.at)}</time><div><b>${r.title}</b><br>${r.text}</div></div>`).join('')}</details>`:''}</section>`;
 }
 function home() {
   const latest = state.records || {};
@@ -75,17 +75,37 @@ function home() {
   const active = state.session;
   const title = active ? bank.sets[byId.get(active.ids[0]).set] : next[1];
   const list = papers.map(([id,name]) => `<button class="set" data-action="paper:${id}"><b>${escape(name)}</b><span>${latest[id] ? '最近成绩 '+latest[id].score+'/200' : '200 题 · 120 分钟'}　→</span></button>`).join('');
-  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">TOEIC　/　MOCK EXAM</div><h1>${escape(title)}</h1><p>${active ? '进行中 · 第 '+(active.i+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('进入考前说明　→','paper:'+next[0],'primary')}</section>${journalCard()}<div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成的完整试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
+  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">${active?'进行中':'模拟考试'}</div><h1>${escape(title)}</h1><p>${active ? '第 '+(active.i+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('选择考试范围　→','paper:'+next[0],'primary')}</section>${journalCard()}<div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
+}
+function segments(label,group,items,current) {
+  return `<fieldset class="segments"><legend>${label}</legend><div>${items.map(([value,text])=>
+    `<label><input type="radio" name="${group}" value="${value}" ${value===current?'checked':''}><span>${escape(text)}</span></label>`
+  ).join('')}</div></fieldset>`;
 }
 function briefing() {
-  const options=[['full','整卷 · 听力与阅读'],['listening','整份听力'],['reading','整份阅读'],...names.slice(1).map((n,i)=>[String(i+1),'Part '+(i+1)+' · '+n])];
+  const section=['full','listening','reading'].includes(scope)?scope:'part';
   const pool=paperPool();
-  const minutes=pool.reduce((sum,q)=>sum+(q.p<=4?27:45),0)/60;
-  return `<div class="eyebrow">EXAM BRIEFING</div><h1>${escape(bank.sets[paper])}</h1><section class="panel"><h2>考前说明</h2><label>本卷考试范围　<select id="scope">${options.map(([v,n])=>`<option value="${v}" ${v===scope?'selected':''}>${n}</option>`).join('')}</select></label><h3>${pool.length} 题 · ${Math.round(minutes*10)/10} 分钟</h3><p>${scope==='full'?'先做听力 100 题，再做阅读 100 题。听力交卷或时间到后进入阅读，听力答案随即锁定。':'依本卷原题顺序作答。'}</p><p>离开考场后继续计时，交卷后显示成绩与解析。</p>${button('开始考试','begin','primary')} ${button('返回选卷','home')}</section>`;
+  const seconds=pool.reduce((sum,q)=>sum+(q.p<=4?27:45),0);
+  const duration=[Math.floor(seconds/60)+' 分钟',seconds%60?(seconds%60)+' 秒':''].filter(Boolean).join(' ');
+  const modes=[['full','整卷'],['listening','听力'],['reading','阅读'],['part','单项']];
+  const parts=names.slice(1).map((n,i)=>[String(i+1),'Part '+(i+1)+' · '+n]);
+  return `<section class="setup">${button('← 选卷','home','back-link')}<h1>${escape(bank.sets[paper])}</h1>
+    ${segments('考试范围','scope',modes,section)}
+    ${section==='part'?segments('选择题型','section-part',parts,scope):''}
+    <div class="exam-total"><b>${pool.length} 题</b><span>${duration}</span></div>
+    ${scope==='full'?'<dl class="exam-order"><div><dt>听力</dt><dd>100 题 · 45 分钟</dd></div><div><dt>阅读</dt><dd>100 题 · 75 分钟</dd></div></dl>':''}
+    <p class="muted">${scope==='full'?'听力交卷后锁定。':''}离开后继续计时。</p>
+    ${button('开始考试','begin','primary')}</section>`;
 }
 function library() {
-  const options=Object.entries(bank.sets).map(([id,n])=>`<option value="${id}" ${id===set?'selected':''}>${escape(n)}</option>`).join('');
-  return `<h2>补充练习</h2><div class="actions"><label>套题 <select id="set">${options}</select></label><label>题型 <select id="part"><option value="0">全套</option>${names.slice(1).map((n,i)=>`<option value="${i+1}" ${part===i+1?'selected':''}>Part ${i+1} · ${n}</option>`).join('')}</select></label></div><p>${filtered().length} 题 · 逐题查看解析</p>${filtered().length?button('开始练习','practice','primary'):''}`;
+  const available=[...new Set(all.filter(q=>q.set===set).map(q=>q.p))].sort();
+  const choices=[['0','全套'],...available.map(p=>[String(p),'Part '+p])];
+  const list=Object.entries(bank.sets).map(([id,name])=>
+    `<button data-action="choose-set:${escape(id)}" aria-pressed="${id===set}">${escape(name)}${id===set?' ✓':''}</button>`).join('');
+  return `<section class="setup"><h2>补充练习</h2><button class="set-picker" data-action="pick-set" aria-haspopup="dialog"><small>套题</small><b>${escape(bank.sets[set])}</b><span aria-hidden="true">⌄</span></button>
+    <dialog id="set-dialog" aria-labelledby="set-title"><div class="heading"><h2 id="set-title">选择套题</h2>${button('关闭','close-set')}</div><div class="set-list">${list}</div></dialog>
+    ${segments('题型','library-part',choices,String(part))}
+    ${button('开始练习 · '+filtered().length+' 题','practice','primary')}</section>`;
 }
 function start(pool,exam=false, mode=null) {
   if (!pool.length) return;
@@ -111,9 +131,9 @@ function sessionView() {
   const material=q.p<=4?(reveal&&passage?`<details><summary>听力原文</summary>${text}</details>`:''):passage?text:'';
   const options=Object.entries(q.opts).map(([k,v])=>{
     const cls=reveal&&k===q.a?'correct':choice===k?(reveal?'incorrect':'chosen'):'';
-    return `<button class="option ${cls}" aria-pressed="${choice===k}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'选项 '+escape(k):escape(v)}</button>`;
+    return `<button class="option ${cls}" aria-pressed="${choice===k}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'':escape(v)}</button>`;
   }).join('');
-  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}<p class="english">${escape(q.p<=2&&!reveal?'聆听后选出最佳答案':q.stem||'选出最适合此题的答案。')}</p>${options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
+  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
 function finish(date=new Date()) {
   const s=state.session;
@@ -130,7 +150,7 @@ function finish(date=new Date()) {
 function result() {
   const {ids,answers}=state.last;
   const misses=ids.map(id=>byId.get(id)).filter(q=>answers[q.id]!==q.a);
-  return `<div class="eyebrow">SESSION REVIEW</div><h2>${state.last.exam ? escape(bank.sets[byId.get(ids[0]).set])+' · 模考成绩' : '本次练习结果'}</h2>${state.last.mode==='full'?['听力','阅读'].map((label,i)=>label+' '+ids.slice(i*100,i*100+100).filter(id=>answers[id]===byId.get(id).a).length+' / 100').join('　'):''}<div class="metric">${ids.length-misses.length} / ${ids.length}</div>${button('返回首页','home','primary')}<h3>错题回顾 · ${misses.length}</h3>${misses.map(q=>`<details><summary>Part ${q.p} · ${escape(bank.sets[q.set])} · 第 ${q.n} 题</summary><p>${escape(q.stem)}</p><p>你的答案 ${escape(answers[q.id]||'未作答')}　正解 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${escape(q.exp)}</details>`).join('')}`;
+  return `<h2>${state.last.exam ? escape(bank.sets[byId.get(ids[0]).set])+' · 模考成绩' : '本次练习结果'}</h2>${state.last.mode==='full'?['听力','阅读'].map((label,i)=>label+' '+ids.slice(i*100,i*100+100).filter(id=>answers[id]===byId.get(id).a).length+' / 100').join('　'):''}<div class="metric">${ids.length-misses.length} / ${ids.length}</div>${button('返回首页','home','primary')}<h3>错题回顾 · ${misses.length}</h3>${misses.map(q=>`<details><summary>Part ${q.p} · ${escape(bank.sets[q.set])} · 第 ${q.n} 题</summary><p>${escape(q.stem)}</p><p>你的答案 ${escape(answers[q.id]||'未作答')}　正解 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${escape(q.exp)}</details>`).join('')}`;
 }
 function tick(){
   const s=state.session;
@@ -150,17 +170,20 @@ function render(){
   if(page==='brief')app.innerHTML=briefing();
   if(page==='home')app.innerHTML=home();
   if(page==='bank')app.innerHTML=library();
-  if(page==='wrong')app.innerHTML=`<div class="eyebrow">REVIEW JOURNAL</div><h2>错题本</h2><div class="panel"><div class="metric">${wrong().length}</div><p>待复习题目 · 再次答对即可移出</p>${wrong().length?button('重练错题','retry','primary'):button('前往题库','bank')}</div>`;
+  if(page==='wrong')app.innerHTML=`<h2>错题本</h2><div class="panel"><div class="metric">${wrong().length}</div><p>待复习</p>${wrong().length?button('重练错题','retry','primary'):button('补充练习','bank')}</div>`;
   if(page==='result')app.innerHTML=result();
   if(page==='session')app.innerHTML=sessionView();
   if(state.session?.exam){timer=setInterval(tick,500);tick();}
 }
 function navigate(to){selectedDay=null;page=to;render();window.scrollTo(0,0);}
 document.addEventListener('change',e=>{
-  if(e.target.id==='scope'){scope=e.target.value;render();return;}
-  if(e.target.id==='part')part=Number(e.target.value);
-  if(e.target.id==='set')set=e.target.value;
-  if(page==='bank')render();
+  const {name,value}=e.target;
+  if(name==='scope')scope=value==='part'?'1':value;
+  else if(name==='section-part')scope=value;
+  else if(name==='library-part')part=Number(value);
+  else return;
+  render();
+  document.querySelector(`input[name="${name}"]:checked`)?.focus({preventScroll:true});
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -174,6 +197,9 @@ document.addEventListener('click',e=>{
   switch(action){
     case 'home':case 'wrong':case 'bank':navigate(action);break;
     case 'day':selectedDay=value;render();document.querySelector('[data-action="day:'+value+'"]')?.focus({preventScroll:true});break;
+    case 'pick-set':document.querySelector('#set-dialog').showModal();break;
+    case 'close-set':document.querySelector('#set-dialog').close();break;
+    case 'choose-set':set=value;part=0;render();document.querySelector('.set-picker').focus();break;
     case 'result':navigate('result');break;
     case 'paper':paper=value;scope='full';navigate('brief');break;
     case 'begin':start(paperPool(),true,scope);break;

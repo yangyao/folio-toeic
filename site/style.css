@@ -41,3 +41,25 @@
 .journal-entry { display: flex; gap: 16px; border-top: 1px solid var(--line); padding: 10px 0; }
 .journal-entry time { font-variant-numeric: tabular-nums; }
 .journal details { margin-bottom: 0; }
+
+.setup { max-width: 680px; margin: 0 auto; }
+.setup > h1, .setup > h2 { margin: 6px 0 24px; }
+.back-link { color: #52685d; padding-left: 0; }
+.segments { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+.segments legend, .set-picker small { font: 600 13px/1.6 system-ui; color: #516759; margin-bottom: 8px; }
+.segments > div { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; border-radius: 12px; background: #e9eade; }
+.segments label { position: relative; flex: 1 1 auto; cursor: pointer; }
+.segments input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segments span { display: grid; place-items: center; min-height: 44px; padding: 8px; border-radius: 8px; }
+.segments input:checked + span { background: var(--ink); color: white; }
+.segments input:focus-visible + span { outline: 3px solid #aa8000; outline-offset: 1px; }
+.exam-total { display: flex; align-items: baseline; gap: 15px; border-top: 1px solid var(--line); padding: 16px 0 10px; }
+.exam-total b { font-size: 28px; }.exam-total span { color: #52685d; }
+.exam-order { margin: 0 0 14px; }.exam-order div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.set-picker { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--line); background: #fffef8; margin-bottom: 22px; }
+.set-picker small { margin: 0; }.set-picker span { margin-left: auto; }
+#set-dialog { width: min(480px,94vw); max-height: 78dvh; border-radius: 14px; padding: 20px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+#set-dialog::backdrop { background: rgb(17 40 30 / .38); }
+.set-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; max-height: 60dvh; overflow: auto; padding: 4px; }
+.set-list button { min-height: 44px; text-align: left; }.set-list [aria-pressed=true] { background: var(--lime); }
+@media(max-width:700px){.setup > .primary { width:100%; }.setup > h1 {font-size:48px;}.settings {margin-bottom:24px;}}
