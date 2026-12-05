@@ -10,3 +10,4 @@ wrangler.production.jsonc
 .venv/
 __pycache__/
 site/version.txt
+backups/

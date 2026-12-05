@@ -26,6 +26,8 @@ site/data/           成品数据（随仓库提交）
 
 ## 原始素材来源
 
+外部源地址（亦见历史文件 ref.txt）：toeic-trainer https://github.com/hairi0226/toeic-trainer ，full.zip https://github.com/shinerio/toeic-go/releases/download/v0.3.0/resources-full.zip 。
+
 两个参照专案的题库来源：toeic-trainer 版本 64212e5 提供 239 题，toeic-go（v0.3.0 发行包 full.zip）提供 4,619 题。发行包 README 将学习素材用途列为个人学习与备考交流。题干、解析及听力原文沿用来源语言。
 
 如需重新下载素材，执行 `bash tools/build-assets.sh`（会 clone toeic-trainer 并下载 full.zip）。`references/` 位于 .gitignore 中，删除后可由该脚本完整重建。

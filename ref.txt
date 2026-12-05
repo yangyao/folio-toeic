@@ -1,2 +1,0 @@
-https://github.com/hairi0226/toeic-trainer
-https://github.com/shinerio/toeic-go
