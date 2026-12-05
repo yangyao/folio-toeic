@@ -4,6 +4,17 @@ import {cloudProgress} from './cloud.js';
 import {newId} from './id.js';
 const app = document.querySelector('#app');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtExp = value => {
+  let html = '', list = null;
+  const flush = () => { if (list) { html += '<ul>' + list.join('') + '</ul>'; list = null; } };
+  for (const line of escape(value).split('\n')) {
+    const item = line.match(/^- (.*)$/);
+    if (item) (list ??= []).push('<li>' + item[1].replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') + '</li>');
+    else { flush(); html += line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') + '<br>'; }
+  }
+  flush();
+  return html.replace(/<br>$/, '');
+};
 const button = (label, action, cls='') => `<button class="${cls}" data-action="${escape(action)}">${escape(label)}</button>`;
 const names = ['','照片描述','应答问题','简短对话','简短独白','句子填空','短文填空','阅读理解'];
 let state = {latest:{},session:null};
@@ -314,7 +325,7 @@ function sessionView() {
     const cls=reveal&&k===q.a?'correct':choice===k?(reveal?'incorrect':'chosen'):'';
     return `<button class="option ${cls}" aria-pressed="${choice===k}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'':escape(v)}</button>`;
   }).join('');
-  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${Number(s.i)+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?audioPlayer(q.audio):''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}${vocabTools(q,reveal)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
+  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${Number(s.i)+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?audioPlayer(q.audio):''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${fmtExp(q.exp)}</p>`:''}${vocabTools(q,reveal)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
 const cards = () => state.vocabulary || [];
 const sourceTitle = q => escape(bank.sets[q.set])+' · Part '+q.p+' · 第 '+q.n+' 题';
@@ -458,7 +469,7 @@ function reviewView(){
     front=`<small>${sourceTitle(q)}</small>${images(figures)}${images(q.imgs)}${q.audio?audioPlayer(q.audio):''}
     ${q.p>=5&&text?`<p class="english">${escape(text)}</p>`:''}${q.p>2?`<p class="english">${escape(q.stem)}</p>`:''}
     ${Object.entries(q.opts).map(([key,text])=>button(q.p<=2?key:key+'　'+text,'recall:'+key,'option')).join('')}`;
-    back=`<b>${item.correct?'答对了':'答错了'} · 正确答案 ${escape(q.a)}</b><p>${escape(q.opts[q.a])}</p><p>${escape(q.exp)}</p>`;
+    back=`<b>${item.correct?'答对了':'答错了'} · 正确答案 ${escape(q.a)}</b><p>${escape(q.opts[q.a])}</p>${fmtExp(q.exp)}`;
   }else{
     const {context,options}=wordPrompt(card);
     front=options.length
@@ -522,7 +533,7 @@ function finish(date=new Date()) {
 function result() {
   const {ids,answers}=state.last;
   const misses=ids.map(id=>byId.get(id)).filter(q=>answers[q.id]!==q.a);
-  return `<h2>${state.last.exam ? escape(bank.sets[byId.get(ids[0]).set])+' · 模考成绩' : '本次练习结果'}</h2>${state.last.mode==='full'?['听力','阅读'].map((label,i)=>label+' '+ids.slice(i*100,i*100+100).filter(id=>answers[id]===byId.get(id).a).length+' / 100').join('　'):''}<div class="metric">${ids.length-misses.length} / ${ids.length}</div>${button('返回首页','home','primary')}<h3>错题回顾 · ${misses.length}</h3>${misses.map(q=>`<details><summary>Part ${q.p} · ${escape(bank.sets[q.set])} · 第 ${q.n} 题</summary><p>${escape(q.stem)}</p><p>你的答案 ${escape(answers[q.id]||'未作答')}　正解 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${escape(q.exp)}${vocabTools(q,true)}</details>`).join('')}`;
+  return `<h2>${state.last.exam ? escape(bank.sets[byId.get(ids[0]).set])+' · 模考成绩' : '本次练习结果'}</h2>${state.last.mode==='full'?['听力','阅读'].map((label,i)=>label+' '+ids.slice(i*100,i*100+100).filter(id=>answers[id]===byId.get(id).a).length+' / 100').join('　'):''}<div class="metric">${ids.length-misses.length} / ${ids.length}</div>${button('返回首页','home','primary')}<h3>错题回顾 · ${misses.length}</h3>${misses.map(q=>`<details><summary>Part ${q.p} · ${escape(bank.sets[q.set])} · 第 ${q.n} 题</summary><p>${escape(q.stem)}</p><p>你的答案 ${escape(answers[q.id]||'未作答')}　正解 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${fmtExp(q.exp)}${vocabTools(q,true)}</details>`).join('')}`;
 }
 let wrongLimit=20;
 function wrongView(){
