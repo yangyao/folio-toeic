@@ -24,6 +24,6 @@ toeic-trainer 是以每日套题为单位的静态网站，练习后立即讲解
 
 在项目根目录运行 `npm ci` 和 `npm run dev`。本地服务位于 http://127.0.0.1:8765，首次备份时自动创建 folio.db。
 
-在 Vercel 导入项目根目录，使用 Other 预设和仓库内的 vercel.json。静态输出目录为 site，api/progress.js 提供进度接口。创建 Turso 数据库，在 Vercel 的环境变量设置中填写 TURSO_DATABASE_URL 和 TURSO_AUTH_TOKEN，应用到目标环境后部署。数据库表在首次使用时自动创建，密钥仅由服务端读取。
+生产环境使用 Cloudflare Workers 静态资源和 D1 数据库，部署命令见 README。
 
 用 iPhone 的 Safari 打开部署后的 HTTPS 地址，轻点分享，选择“添加到主屏幕”，如看到“作为网页 App 打开”则启用。手机需联网加载题库和音频。在页面底部展开“进度备份与手机安装”，启用自动备份，保存恢复码。换设备后输入该码即可读取上次备份。恢复会先要求确认，版本冲突会保留本机和远端各自的记录。
