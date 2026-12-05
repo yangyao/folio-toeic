@@ -57,6 +57,45 @@ const learnerKey='folio.learner.name';
 let rememberedName='';
 try{rememberedName=localStorage.getItem(learnerKey)||'';}catch{}
 let afterSelect=null;
+const learnerList=document.querySelector('#learner-list');
+const learnerListStatus=document.querySelector('#learner-list-status');
+const learnerMore=document.querySelector('#learner-more');
+let listRequest=0;
+let listCursor=null;
+async function loadLearnerNames(append=false){
+  const request=++listRequest;
+  if(!append)learnerList.replaceChildren();
+  learnerMore.hidden=true;
+  learnerListStatus.textContent='';
+  learnerListStatus.classList.add('sk-inline');
+  try{
+    const query=new URLSearchParams({list:'1',after:append?listCursor||'':''});
+    const response=await fetch('/api/learner?'+query,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error(response.status);
+    const {names,next}=await response.json();
+    if(request!==listRequest || !dialog.open)return;
+    for(const name of names){
+      const choice=document.createElement('button');
+      choice.type='button';
+      choice.textContent=name;
+      choice.setAttribute('aria-pressed',String(name===cloud.name));
+      choice.onclick=()=>{
+        if(learnerForm.querySelector('.primary').disabled)return;
+        learnerForm.elements.name.value=name;
+        learnerForm.requestSubmit();
+      };
+      learnerList.append(choice);
+    }
+    listCursor=next;
+    learnerMore.hidden=!next;
+    if(!append && !names.length)learnerListStatus.textContent='还没有云端学习记录。';
+  }catch{
+    if(request===listRequest)learnerListStatus.textContent='暂时无法读取名单，可直接输入名字。';
+  }finally{
+    if(request===listRequest)learnerListStatus.classList.remove('sk-inline');
+  }
+}
+learnerMore.onclick=()=>void loadLearnerNames(true);
 async function askName(next=null){
   if(cloud.pending){
     await cloud.flush();
@@ -65,7 +104,8 @@ async function askName(next=null){
   afterSelect=next;
   learnerForm.elements.name.value=cloud.name||rememberedName;
   document.querySelector('#learner-error').textContent='';
-  dialog.showModal();learnerForm.elements.name.focus();
+  dialog.showModal();
+  void loadLearnerNames();
 }
 nameButton.onclick=()=>askName();
 document.querySelector('#learner-cancel').onclick=()=>dialog.close();

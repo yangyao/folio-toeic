@@ -19,7 +19,19 @@ export default {
     }
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (pathname !== '/api/learner') return reply(404);
-    const name = (new URL(request.url).searchParams.get('name') || '').normalize('NFKC').trim();
+    const params = new URL(request.url).searchParams;
+    if (request.method === 'GET' && params.has('list')) {
+      const after = params.get('after') || '';
+      if (after.length > 48) return reply(400);
+      try {
+        const {results} = await env.DB.prepare(
+          "SELECT id FROM progress WHERE id > ? AND id < 'name;' ORDER BY id LIMIT 101"
+        ).bind('name:' + after).all();
+        const names = results.slice(0,100).map(row=>row.id.slice(5));
+        return reply(200,{names,next:results.length>names.length ? names.at(-1) : null});
+      } catch { return reply(503); }
+    }
+    const name = (params.get('name') || '').normalize('NFKC').trim();
     if (!name || name.length > 48 || /[\u0000-\u001f\u007f]/.test(name)) return reply(400);
     const id = 'name:' + name;
     try {
