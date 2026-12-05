@@ -158,9 +158,10 @@ main[data-page=result] details { border-top: 1px solid var(--line); margin: 0; p
 .media-sound[data-loading]::before {position:absolute;bottom:-4px;left:0;width:min(300px,100%);height:3px}
 .media-retry {border:1px solid var(--line)}
 
+.learner-area { display:flex; align-items:center; gap:8px; min-width:0; max-width:min(38%, 16rem); }
 header #learner-name {
+  flex:0 1 auto;
   min-width: 0;
-  max-width: min(35%, 15rem);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -169,7 +170,7 @@ header #learner-name {
 @media (max-width: 700px) {
   header nav { order: 1; }
   header .learner-area { max-width: 54%; }
-  header #learner-name { max-width: 52%; padding-inline: 8px; }
+  header #learner-name { flex: 1 1 auto; padding-inline: 8px; }
   #cloud-status { max-width: 110px; overflow: hidden; text-overflow: ellipsis; padding-block: 6px; }
 }
 
