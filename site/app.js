@@ -271,7 +271,7 @@ function library() {
     return out;
   })();
   return `<section class="setup"><h2>补充练习</h2><button class="set-picker" data-action="pick-set" aria-haspopup="dialog"><small>套题</small><b>${escape(bank.sets[set])}</b><span aria-hidden="true">⌄</span></button>
-    <dialog id="set-dialog" aria-labelledby="set-title"><div class="heading"><h2 id="set-title">选择套题</h2>${button('关闭','close-set')}</div><div class="set-list">${list}</div></dialog>
+    <dialog id="set-dialog" aria-labelledby="set-title"><div class="heading"><h2 id="set-title">选择套题</h2><button type="button" class="dialog-x" data-action="close-set" aria-label="关闭">×</button></div><div class="set-list">${list}</div></dialog>
     ${segments('题型','library-part',choices,String(part))}
     ${button('开始练习 · '+filtered().length+' 题','practice','primary')}</section>`;
 }
