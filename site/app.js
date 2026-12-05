@@ -43,6 +43,17 @@ const dialog=document.querySelector('#learner-dialog');
 const learnerForm=document.querySelector('#learner-form');
 const nameButton=document.querySelector('#learner-name');
 const syncButton=document.querySelector('#cloud-action');
+const navToggle=document.querySelector('#nav-toggle');
+const navScrim=document.querySelector('#nav-scrim');
+const setNav=open=>{
+  document.body.classList.toggle('nav-open',open);
+  navScrim.hidden=!open;
+  navToggle.setAttribute('aria-expanded',String(open));
+  navToggle.setAttribute('aria-label',open?'关闭菜单':'打开菜单');
+};
+navToggle.onclick=()=>setNav(!document.body.classList.contains('nav-open'));
+navScrim.onclick=()=>setNav(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setNav(false);});
 const cloudStatus=document.querySelector('#cloud-status');
 let statusTimer;
 const setStatus=(message,action='')=>{
@@ -635,7 +646,7 @@ document.addEventListener('click',e=>{
       const c=cards().find(c=>c.id===activeCard);
       gradeReviewCard(c,byId.get(c.source).a===value);break;
     }
-    case 'vocab':case 'home':case 'wrong':case 'bank':navigate(action);break;
+    case 'vocab':case 'home':case 'wrong':case 'bank':setNav(false);navigate(action);break;
     case 'day':selectedDay=value;render();document.querySelector('[data-action="day:'+value+'"]')?.focus({preventScroll:true});break;
     case 'pick-set':document.querySelector('#set-dialog').showModal();break;
     case 'close-set':document.querySelector('#set-dialog').close();break;
