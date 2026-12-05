@@ -102,3 +102,14 @@ main[data-page=result] details { border-top: 1px solid var(--line); margin: 0; p
   .library-part span { padding-inline: 3px; }
 }
 main[data-page=session] + .settings { display: none; }
+
+#word-dialog { width:min(420px,94vw); border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); }
+#word-dialog::backdrop { background:rgb(17 40 30 / .38); }
+#word-form label { display:grid; gap:5px; margin:12px 0; }
+#word-form input,#word-form textarea { font:inherit; padding:9px; width:100%; border:1px solid var(--line); border-radius:6px; }
+.vocab-tools { display:flex; align-items:center; gap:8px; margin-top:12px; }
+.vocab-row { border-bottom:1px solid var(--line); padding:8px 0; overflow-wrap:anywhere; }
+.vocab-row small { color:#52685d; margin-left:10px; }
+.review-card { overflow-wrap:anywhere; }
+.review-card img { display:block; max-width:100%; max-height:440px; margin:12px auto; }
+@media(max-width:700px){nav button {padding-inline:3px;white-space:nowrap;font-size:15px;}}

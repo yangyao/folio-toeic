@@ -1,3 +1,4 @@
+import {schedule,dueCards,normalizeTerm} from './vocabulary.js';
 import {dayKey,relativeDay,recordAnswer,recordFinish,dayStats,weekStats} from './journal.js';
 import {configureBackup} from './backup.js';
 const app = document.querySelector('#app');
@@ -132,12 +133,97 @@ function sessionView() {
     const cls=reveal&&k===q.a?'correct':choice===k?(reveal?'incorrect':'chosen'):'';
     return `<button class="option ${cls}" aria-pressed="${choice===k}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'':escape(v)}</button>`;
   }).join('');
-  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
+  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}${vocabTools(q,reveal && choice!==q.a)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
+}
+const cards = () => state.vocabulary || [];
+const sourceTitle = q => escape(bank.sets[q.set])+' · Part '+q.p+' · 第 '+q.n+' 题';
+const cardName = c => c.kind==='question' ? sourceTitle(byId.get(c.source)) : escape(c.term);
+let activeCard=null, revealed=false, editing=null, wordSource=null, selectedTerm='';
+document.addEventListener('pointerdown',event=>{
+  if(event.target.closest('button')?.dataset.action?.startsWith('word:')){
+    selectedTerm=window.getSelection()?.toString().trim().slice(0,180) || '';
+  }
+});
+const wordDialog=document.querySelector('#word-dialog');
+const form=document.querySelector('#word-form');
+function addQuestionButton(q){
+  return cards().some(c=>c.kind==='question' && c.source===q.id)
+    ? '<span class="muted">已加入词汇本</span>' : button('收藏错题','collect:'+q.id);
+}
+function vocabTools(q,miss){
+  return `<div class="vocab-tools">${button('＋ 记词','word:'+q.id)}${miss?addQuestionButton(q):''}</div>`;
+}
+function openWord(source,card){
+  editing=card?.id;
+  wordSource=source || null;
+  form.reset();
+  form.elements.term.value=card?.term || (source?selectedTerm:'') || '';
+  form.elements.meaning.value=card?.meaning || '';
+  document.querySelector('#word-title').textContent=card?'编辑词条':'添加词条';
+  document.querySelector('#word-error').textContent='';
+  selectedTerm='';
+  wordDialog.showModal();
+  form.elements.term.focus();
+}
+document.querySelector('#cancel-word').onclick=()=>wordDialog.close();
+form.onsubmit=e=>{
+  e.preventDefault();
+  const term=form.elements.term.value.trim(), meaning=form.elements.meaning.value.trim();
+  const error=document.querySelector('#word-error');
+  if(!term || !meaning){error.textContent='请填写词条和释义。';return;}
+  if(cards().some(c=>c.kind==='word' && c.id!==editing && normalizeTerm(c.term)===normalizeTerm(term))){
+    error.textContent='这个词条已在词汇本中。';return;
+  }
+  const existing=cards().find(c=>c.id===editing);
+  if(existing)Object.assign(existing,{term,meaning});
+  else (state.vocabulary ||= []).push({id:crypto.randomUUID(),kind:'word',term,meaning,source:wordSource,due:Date.now(),level:0,misses:0});
+  save();wordDialog.close();
+  if(page==='vocab')render();
+};
+function dueLabel(time){
+  if(time<=Date.now())return '待复习';
+  return new Date(time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 复习';
+}
+function vocabulary(){
+  const list=cards(), due=dueCards(list);
+  const next=Math.min(...list.map(c=>c.due));
+  return `<section class="setup"><div class="heading"><h2>词汇本</h2>${button('＋ 添加词条','word')}</div>
+    <section class="panel"><b class="metric">${due.length}</b> 张待复习
+    <div>${due.length?button('开始复习','review','primary'):list.length?dueLabel(next):'还没有词条'}</div></section>
+    <h3>全部卡片 · ${list.length}</h3>${list.slice().reverse().map(c=>`<details class="vocab-row"><summary>${cardName(c)} <small>${dueLabel(c.due)}</small></summary>
+    ${c.kind==='word'?`<p>${escape(c.meaning)}</p>${byId.has(c.source)?'<p class="muted">'+sourceTitle(byId.get(c.source))+'</p>':''}${button('编辑','edit:'+c.id)}`:''}${button('移除','remove:'+c.id)}</details>`).join('')}</section>`;
+}
+function reviewView(){
+  const card=cards().find(c=>c.id===activeCard);
+  if(!card)return `<section class="setup"><h2>本轮复习完成</h2>${button('返回词汇本','vocab','primary')}</section>`;
+  const q=byId.get(card.source);
+  let front,back;
+  if(card.kind==='question'){
+    const [text,figures]=bank.groups[q.g]||['',[]];
+    front=`<small>${sourceTitle(q)}</small>${images(figures)}${images(q.imgs)}${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}
+    ${q.p>=5&&text?`<p class="english">${escape(text)}</p>`:''}${q.p>2?`<p class="english">${escape(q.stem)}</p>`:''}
+    ${Object.entries(q.opts).map(([key,text])=>button(q.p<=2?key:key+'　'+text,'recall:'+key,'option')).join('')}`;
+    back=`<b>${revealed===q.a?'答对了':'答错了'} · 正确答案 ${escape(q.a)}</b><p>${escape(q.opts[q.a])}</p><p>${escape(q.exp)}</p>`;
+  }else{
+    front=`<h2 class="english">${escape(card.term)}</h2>${button('查看释义','flip','primary')}`;
+    back=`<h2 class="english">${escape(card.term)}</h2><p>${escape(card.meaning)}</p>`;
+  }
+  return `<section class="setup">${button('← 词汇本','vocab','back-link')}<article class="panel review-card">${revealed?back:front}
+    ${revealed?(card.kind==='word'?button('忘记了','rate:miss')+button('记住了','rate:ok','primary'):button('下一张','review','primary')):''}</article></section>`;
+}
+function nextCard(){
+  activeCard=dueCards(cards())[0]?.id;
+  revealed=false;navigate('review');
+}
+function repeatMiss(id){
+  const card=cards().find(c=>c.kind==='question' && c.source===id);
+  if(card)schedule(card,false);
 }
 function finish(date=new Date()) {
   const s=state.session;
   if(!s)return;
   for(const id of s.ids) state.latest[id]=byId.get(id).a===s.answers[id];
+  if(s.exam)for(const id of Object.keys(s.answers))if(!state.latest[id])repeatMiss(id);
   recordFinish(state,s.ids.filter(id=>state.latest[id]).length,date);
   state.last={ids:s.ids,answers:s.answers,mode:s.mode,exam:s.exam};
   if(s.mode==='full'){
@@ -149,7 +235,14 @@ function finish(date=new Date()) {
 function result() {
   const {ids,answers}=state.last;
   const misses=ids.map(id=>byId.get(id)).filter(q=>answers[q.id]!==q.a);
-  return `<h2>${state.last.exam ? escape(bank.sets[byId.get(ids[0]).set])+' · 模考成绩' : '本次练习结果'}</h2>${state.last.mode==='full'?['听力','阅读'].map((label,i)=>label+' '+ids.slice(i*100,i*100+100).filter(id=>answers[id]===byId.get(id).a).length+' / 100').join('　'):''}<div class="metric">${ids.length-misses.length} / ${ids.length}</div>${button('返回首页','home','primary')}<h3>错题回顾 · ${misses.length}</h3>${misses.map(q=>`<details><summary>Part ${q.p} · ${escape(bank.sets[q.set])} · 第 ${q.n} 题</summary><p>${escape(q.stem)}</p><p>你的答案 ${escape(answers[q.id]||'未作答')}　正解 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${escape(q.exp)}</details>`).join('')}`;
+  return `<h2>${state.last.exam ? escape(bank.sets[byId.get(ids[0]).set])+' · 模考成绩' : '本次练习结果'}</h2>${state.last.mode==='full'?['听力','阅读'].map((label,i)=>label+' '+ids.slice(i*100,i*100+100).filter(id=>answers[id]===byId.get(id).a).length+' / 100').join('　'):''}<div class="metric">${ids.length-misses.length} / ${ids.length}</div>${button('返回首页','home','primary')}<h3>错题回顾 · ${misses.length}</h3>${misses.map(q=>`<details><summary>Part ${q.p} · ${escape(bank.sets[q.set])} · 第 ${q.n} 题</summary><p>${escape(q.stem)}</p><p>你的答案 ${escape(answers[q.id]||'未作答')}　正解 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${escape(q.exp)}${vocabTools(q,true)}</details>`).join('')}`;
+}
+let wrongLimit=20;
+function wrongView(){
+  const list=wrong();
+  return `<h2>错题本</h2><div class="panel"><div class="metric">${list.length}</div><p>待复习</p>${list.length?button('重练错题','retry','primary'):button('补充练习','bank')}</div>
+    ${list.slice(0,wrongLimit).map(q=>`<details class="vocab-row"><summary>${sourceTitle(q)}</summary><p>${escape(q.stem)}</p><p>正确答案 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${vocabTools(q,true)}</details>`).join('')}
+    ${list.length>wrongLimit?button('显示更多','more-wrong'):''}`;
 }
 function tick(){
   const s=state.session;
@@ -167,10 +260,12 @@ function render(){
   app.dataset.page=page;
   clearInterval(timer);
   document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page));
+  if(page==='vocab')app.innerHTML=vocabulary();
+  if(page==='review')app.innerHTML=reviewView();
   if(page==='brief')app.innerHTML=briefing();
   if(page==='home')app.innerHTML=home();
   if(page==='bank')app.innerHTML=library();
-  if(page==='wrong')app.innerHTML=`<h2>错题本</h2><div class="panel"><div class="metric">${wrong().length}</div><p>待复习</p>${wrong().length?button('重练错题','retry','primary'):button('补充练习','bank')}</div>`;
+  if(page==='wrong')app.innerHTML=wrongView();
   if(page==='result')app.innerHTML=result();
   if(page==='session')app.innerHTML=sessionView();
   if(state.session?.exam){timer=setInterval(tick,500);tick();}
@@ -195,7 +290,23 @@ document.addEventListener('click',e=>{
   const s=state.session;
   if(s?.exam && s.end<=Date.now()){tick();return;}
   switch(action){
-    case 'home':case 'wrong':case 'bank':navigate(action);break;
+    case 'word':openWord(value);break;
+    case 'more-wrong':wrongLimit+=20;render();break;
+    case 'edit':{const c=cards().find(c=>c.id===value);openWord(c.source,c);break;}
+    case 'remove':if(confirm('从词汇本中移除这张卡片？')){state.vocabulary=cards().filter(c=>c.id!==value);save();render();}break;
+    case 'collect':
+      if(!cards().some(c=>c.kind==='question' && c.source===value)){
+        (state.vocabulary ||= []).push({id:crypto.randomUUID(),kind:'question',source:value,due:Date.now(),level:0,misses:1});save();
+      }
+      b.disabled=true;b.textContent='已加入词汇本';break;
+    case 'review':nextCard();break;
+    case 'flip':revealed=true;render();break;
+    case 'recall':{
+      const c=cards().find(c=>c.id===activeCard);
+      schedule(c,byId.get(c.source).a===value);save();revealed=value;render();break;
+    }
+    case 'rate':schedule(cards().find(c=>c.id===activeCard),value==='ok');save();nextCard();break;
+    case 'vocab':case 'home':case 'wrong':case 'bank':navigate(action);break;
     case 'day':selectedDay=value;render();document.querySelector('[data-action="day:'+value+'"]')?.focus({preventScroll:true});break;
     case 'pick-set':document.querySelector('#set-dialog').showModal();break;
     case 'close-set':document.querySelector('#set-dialog').close();break;
@@ -209,7 +320,7 @@ document.addEventListener('click',e=>{
     case 'answer':{
       const id=s.ids[s.i];s.answers[id]=value;
       recordAnswer(state,byId.get(id),value);
-      if(!s.exam)state.latest[id]=byId.get(id).a===value;
+      if(!s.exam){state.latest[id]=byId.get(id).a===value;if(!state.latest[id])repeatMiss(id);}
       save();
       if(s.exam){
         for(const option of document.querySelectorAll('.option')){
@@ -234,6 +345,7 @@ document.addEventListener('click',e=>{
 render();
 
 function refreshDay(){
+  if(page==='vocab' && !wordDialog.open && document.querySelector('.vocab-row[open]')===null)render();
   if(page==='home' && renderedDay!==dayKey(new Date())){
     selectedDay=null;
     render();
