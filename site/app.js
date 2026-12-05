@@ -211,8 +211,7 @@ function journalCard() {
     return items.map(item=>({...item,title:activityTitle(entry)}));
   }).sort((a,b)=>b.at-a.at);
   return `<section class="panel journal"><div class="heading"><h2>${isToday?'今日学习':date.toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+'的学习'}</h2><div>${stats.count?'<strong class="stamp">✓ 已打卡</strong>':''}${isToday?button('开始练习','daily','primary'):''}</div></div>
-    <p>${stats.count?'已答 <b>'+stats.count+'</b> 题':isToday?'最多 10 题，先复习到期错题，再练新题。':'当天没有作答记录。'}</p>
-    ${rows.length?'<p class="muted">'+rows[0].title+'</p>':''}
+    <p>${stats.count?`已答 <b>${stats.count}</b> 题${rows.length?` · <span class="muted">最近：${rows[0].title}</span>`:''}`:isToday?'最多 10 题，先复习到期错题，再练新题。':'当天没有作答记录。'}</p>
     <div class="week-strip" aria-label="最近七天">${daysHtml}</div><p><b>本周已学 ${week} 天</b>　<span class="muted">连续 ${streak} 天</span></p>
     ${rows.length?`<details ${isToday?'':'open'} class="journal-log"><summary><span>学习记录</span></summary>${rows.map(r=>`<div class="journal-entry"><time>${clock(r.at)}</time><div><b>${r.title}</b><br>${r.text}</div></div>`).join('')}</details>`:''}</section>`;
 }
