@@ -32,8 +32,9 @@ npx wrangler dev
 ## 镜像站（中国大陆访客分流）
 
 - 镜像：http://hk.wwszxc.tax:33932，由 192.168.2.123（Mac mini）的 launchd 服务 `com.yangyao.toeic-site` 托管，checkout 位于 `/Users/yangyao/folio-toeic`
-- 自动更新器 `com.yangyao.toeic-update` 每 300 秒执行 `tools/update-mirror.sh`（拉取 → 测试 → 健康检查 → 切换，失败自动回滚）
-- 手动同步：SSH 到镜像机后在 checkout 里运行 `bash tools/update-mirror.sh`。若重建题库报 `references/full.zip` 符号链接错误，直接采用「停服务 → 旧目录留档 → 全新克隆 → 迁移 references 与 .venv → 重建 → 启动」的方案（2026-12-05 验证通过）
+- 自动更新器 `com.yangyao.toeic-update` 每 300 秒执行 `skills/cn-mirror/scripts/update-mirror.sh`（拉取 → 测试 → 健康检查 → 切换，失败自动回滚）
+- 手动同步：SSH 到镜像机后在 checkout 里运行 `bash skills/cn-mirror/scripts/update-mirror.sh`
+- 镜像站的搭建、运维、故障排查与下线步骤：见 `skills/cn-mirror/SKILL.md`
 - 生产 `worker.js` 会对 CN 访客发起 302 到镜像；若决定放弃镜像，需删除该重定向逻辑
 
 ## 生产配置备忘
