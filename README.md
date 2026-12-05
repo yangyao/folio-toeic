@@ -1,0 +1,29 @@
+# Folio 托业模考
+
+以完整试卷为单位的托业练习网站。支持分段计时、错题回顾、iPhone 主屏幕启动，以及基于恢复码的进度备份。
+
+## 本地运行
+
+通过以下命令准备个人学习素材并启动网站。导入的题目、图片和音频沿用各自来源的使用说明。
+
+```sh
+npm ci
+git clone --depth 1 https://github.com/hairi0226/toeic-trainer references/toeic-trainer
+mkdir -p references
+curl -fL https://github.com/shinerio/toeic-go/releases/download/v0.3.0/resources-full.zip -o references/full.zip
+python3 tools/import_bank.py
+npm run dev
+```
+
+浏览器打开 http://127.0.0.1:8765 。本地备份使用 SQLite 文件。
+
+## Cloudflare
+
+Worker 同时提供静态站点与进度 API，D1 绑定名为 DB。自行部署时，请在自己的账户创建 D1 并将配置中的 database_id 更新为对应 ID。准备好 site/data 后，运行以下命令应用数据库结构并发布。
+
+```sh
+npx wrangler d1 migrations apply DB --remote
+npx wrangler deploy
+```
+
+在 iPhone 的 Safari 打开部署网址，选择“分享 → 添加到主屏幕”。如需跨设备恢复，先在页面底部启用自动备份并私下保存恢复码。

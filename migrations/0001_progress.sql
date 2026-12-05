@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS progress (
+  id TEXT PRIMARY KEY,
+  revision INTEGER NOT NULL,
+  snapshot TEXT NOT NULL
+);

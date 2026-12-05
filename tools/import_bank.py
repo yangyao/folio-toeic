@@ -1,0 +1,52 @@
+"""Build the static bank from the two local reference checkouts and resource archive."""
+import json
+import sqlite3
+import zipfile
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+target = root / "site/data"
+target.mkdir(parents=True, exist_ok=True)
+with zipfile.ZipFile(root / "references/full.zip") as archive:
+    for member in archive.infolist():
+        path = Path(member.filename)
+        if path.parent.as_posix() in {"resources/audio", "resources/images"}:
+            dest = target / path.parent.name / path.name
+            dest.parent.mkdir(exist_ok=True)
+            dest.write_bytes(archive.read(member))
+    dbfile = root / "references/bank.db"
+    dbfile.write_bytes(archive.read("resources/bank.db"))
+
+db = sqlite3.connect(dbfile)
+db.row_factory = sqlite3.Row
+groups = {}
+questions = []
+sets = {}
+for row in db.execute("SELECT * FROM passages"):
+    groups[row["id"]] = [row["passage_md"], json.loads(row["image_files_json"])]
+for q in db.execute("""SELECT q.*, a.file_name FROM questions q LEFT JOIN audio_files a
+                       ON a.id=q.audio_id ORDER BY q.test_no,q.part,q.q_no"""):
+    test = q["test_no"]
+    key = f"go-{test}"
+    sets[key] = f'Test {test:02}' if test else '拓展專項'
+    questions.append(dict(id=q["id"],set=key,p=q["part"],n=q["q_no"],g=q["passage_id"],
+                          stem=q["stem_md"],opts=json.loads(q["options_json"]),a=q["answer"],
+                          exp=q["explanation_md"],audio=q["file_name"],imgs=json.loads(q["image_files_json"])))
+for file in sorted((root / "references/toeic-trainer/data/sets").glob("*.json")):
+    unit = json.loads(file.read_text())
+    sets[unit["id"]] = unit["title"]
+    for group in unit["groups"]:
+        groups[group["id"]] = ["\n\n".join(p["title"]+"\n"+p["text"] for p in group["passages"]),[]]
+        for q in group["questions"]:
+            questions.append(dict(id=q["id"],set=unit["id"],p=q["part"],n=q["n"],g=group["id"],
+                                  stem=q["stem"],opts={o["key"]:o["text"] for o in q["options"]},
+                                  a=q["answer"],exp=q["explain"],imgs=[]))
+assert len({q["id"] for q in questions}) == len(questions)
+for q in questions:
+    assert q["a"] in q["opts"]
+    if q.get("audio"):
+        assert (target/"audio"/q["audio"]).is_file()
+    for name in q["imgs"] + groups.get(q["g"], ["",[]])[1]:
+        assert (target/"images"/name).is_file()
+(target/"bank.json").write_text(json.dumps(dict(questions=questions,groups=groups,sets=sets),ensure_ascii=False,separators=(",",":")))
+print(f"{len(questions)} questions, {len(sets)} collections")

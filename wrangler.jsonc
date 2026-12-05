@@ -1,0 +1,9 @@
+{
+  "$schema":"node_modules/wrangler/config-schema.json",
+  "name":"folio-toeic",
+  "main":"worker.js",
+  "compatibility_date":"2026-05-01",
+  "workers_dev":true,
+  "assets":{"directory":"./site","run_worker_first":["/api/*"]},
+  "d1_databases":[{"binding":"DB","database_name":"folio-toeic-progress"}]
+}
