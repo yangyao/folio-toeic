@@ -1,3 +1,4 @@
+import {dayKey,relativeDay,recordAnswer,recordFinish,dayStats,weekStats} from './journal.js';
 import {configureBackup} from './backup.js';
 const app = document.querySelector('#app');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,13 +35,47 @@ const papers = Object.entries(bank.sets).filter(([id]) => {
 });
 let paper = papers[0][0], scope = 'full';
 const paperPool = () => all.filter(q => q.set===paper && (scope==='full' || (scope==='listening' ? q.p<=4 : scope==='reading' ? q.p>=5 : q.p===Number(scope))));
+let selectedDay = null;
+let renderedDay;
+function activityTitle(entry) {
+  const title=bank.sets[byId.get(entry.first)?.set] || '练习';
+  if(entry.mode==='retry')return '错题复习';
+  const mode={full:'整卷模考',reading:'阅读模考',listening:'听力模考',practice:'补充练习'}[entry.mode] || ('Part '+entry.mode+' 模考');
+  return escape(title)+' · '+escape(mode);
+}
+function journalCard() {
+  const today=new Date();
+  renderedDay=dayKey(today);
+  const days=Array.from({length:7},(_,i)=>relativeDay(today,i-6));
+  const date=days.find(d=>dayKey(d)===selectedDay) || today;
+  const isToday=dayKey(date)===renderedDay;
+  const stats=dayStats(state.journal,date);
+  const {week,streak}=weekStats(state.journal,today);
+  const clock=ms=>new Date(ms).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+  const daysHtml=days.map(d=>{
+    const key=dayKey(d), active=dayStats(state.journal,d).count>0;
+    const label=key===renderedDay?'今天':d.toLocaleDateString('zh-CN',{weekday:'short'});
+    return `<button data-action="day:${key}" aria-pressed="${key===dayKey(date)}" aria-label="${key}，${active?'已打卡':'未打卡'}"><small>${label}</small><b class="${active?'lit':''}">${d.getDate()}</b></button>`;
+  }).join('');
+  const rows=stats.entries.flatMap(entry=>{
+    const items=[];
+    if(entry.ids.length)items.push({at:entry.at,text:`已答 ${entry.ids.length} 题${entry.corrected?.length?' · 重新答对 '+entry.corrected.length+' 题':''}${entry.part?' · 最近作答 Part '+escape(entry.part):''}`});
+    if(entry.result)items.push({at:entry.result.at,text:`已完成 · 答对 ${Number(entry.result.score)} / ${Number(entry.result.total)} 题`});
+    return items.map(item=>({...item,title:activityTitle(entry)}));
+  }).sort((a,b)=>b.at-a.at);
+  return `<section class="panel journal"><div class="heading"><h2>${isToday?'今日学习':date.toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+'的学习'}</h2>${stats.count?'<strong class="stamp">✓ 已打卡</strong>':''}</div>
+    <p>${stats.count?'已答 <b>'+stats.count+'</b> 题':isToday?'答一道题，点亮今天的记录。':'当天没有作答记录。'}</p>
+    ${rows.length?'<p class="muted">'+rows[0].title+' · '+rows[0].text+'</p>':''}
+    <div class="week-strip" aria-label="最近七天">${daysHtml}</div><p><b>本周已学 ${week} 天</b>　<span class="muted">连续 ${streak} 天</span></p>
+    ${rows.length?`<details ${isToday?'':'open'}><summary>查看学习明细</summary>${rows.map(r=>`<div class="journal-entry"><time>${clock(r.at)}</time><div><b>${r.title}</b><br>${r.text}</div></div>`).join('')}</details>`:''}</section>`;
+}
 function home() {
   const latest = state.records || {};
   const next = papers.find(([id])=>!latest[id]) || papers[0];
   const active = state.session;
   const title = active ? bank.sets[byId.get(active.ids[0]).set] : next[1];
   const list = papers.map(([id,name]) => `<button class="set" data-action="paper:${id}"><b>${escape(name)}</b><span>${latest[id] ? '最近成绩 '+latest[id].score+'/200' : '200 题 · 120 分钟'}　→</span></button>`).join('');
-  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">TOEIC　/　MOCK EXAM</div><h1>${escape(title)}</h1><p>${active ? '进行中 · 第 '+(active.i+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('进入考前说明　→','paper:'+next[0],'primary')}</section><div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成的完整试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
+  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">TOEIC　/　MOCK EXAM</div><h1>${escape(title)}</h1><p>${active ? '进行中 · 第 '+(active.i+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('进入考前说明　→','paper:'+next[0],'primary')}</section>${journalCard()}<div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成的完整试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
 }
 function briefing() {
   const options=[['full','整卷 · 听力与阅读'],['listening','整份听力'],['reading','整份阅读'],...names.slice(1).map((n,i)=>[String(i+1),'Part '+(i+1)+' · '+n])];
@@ -80,10 +115,11 @@ function sessionView() {
   }).join('');
   return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}<p class="english">${escape(q.p<=2&&!reveal?'聆听后选出最佳答案':q.stem||'选出最适合此题的答案。')}</p>${options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
-function finish() {
+function finish(date=new Date()) {
   const s=state.session;
   if(!s)return;
   for(const id of s.ids) state.latest[id]=byId.get(id).a===s.answers[id];
+  recordFinish(state,s.ids.filter(id=>state.latest[id]).length,date);
   state.last={ids:s.ids,answers:s.answers,mode:s.mode,exam:s.exam};
   if(s.mode==='full'){
     state.records ||= {};
@@ -102,7 +138,7 @@ function tick(){
   const t=Math.ceil((s.end-Date.now())/1000);
   if(t<=0){
     if(s.phase==='listening' && Date.now()<s.end+75*60*1000)enterReading(s.end);
-    else finish();
+    else finish(new Date(s.end+(s.phase==='listening'?75*60*1000:0)));
     return;
   }
   const clock=document.querySelector('#clock');
@@ -119,7 +155,7 @@ function render(){
   if(page==='session')app.innerHTML=sessionView();
   if(state.session?.exam){timer=setInterval(tick,500);tick();}
 }
-function navigate(to){page=to;render();window.scrollTo(0,0);}
+function navigate(to){selectedDay=null;page=to;render();window.scrollTo(0,0);}
 document.addEventListener('change',e=>{
   if(e.target.id==='scope'){scope=e.target.value;render();return;}
   if(e.target.id==='part')part=Number(e.target.value);
@@ -137,14 +173,16 @@ document.addEventListener('click',e=>{
   if(s?.exam && s.end<=Date.now()){tick();return;}
   switch(action){
     case 'home':case 'wrong':case 'bank':navigate(action);break;
+    case 'day':selectedDay=value;render();document.querySelector('[data-action="day:'+value+'"]')?.focus({preventScroll:true});break;
     case 'result':navigate('result');break;
     case 'paper':paper=value;scope='full';navigate('brief');break;
     case 'begin':start(paperPool(),true,scope);break;
     case 'resume':navigate('session');break;
-    case 'retry':start(wrong());break;
+    case 'retry':start(wrong(),false,'retry');break;
     case 'practice':start(filtered());break;
     case 'answer':{
       const id=s.ids[s.i];s.answers[id]=value;
+      recordAnswer(state,byId.get(id),value);
       if(!s.exam)state.latest[id]=byId.get(id).a===value;
       save();
       if(s.exam){
@@ -168,3 +206,12 @@ document.addEventListener('click',e=>{
   }
 });
 render();
+
+function refreshDay(){
+  if(page==='home' && renderedDay!==dayKey(new Date())){
+    selectedDay=null;
+    render();
+  }
+}
+document.addEventListener('visibilitychange',refreshDay);
+setInterval(refreshDay,30000);

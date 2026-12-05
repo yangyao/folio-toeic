@@ -30,3 +30,14 @@
   body:has(.exam-actions) { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   html:has(.exam-actions) { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
+
+.journal { margin-top: 20px; }
+.journal .stamp { color: var(--ink); background: var(--lime); border-radius: 20px; font-size: 14px; padding: 4px 12px; }
+.week-strip { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); max-width: 530px; margin: 14px 0; }
+.week-strip button { display: grid; justify-items: center; gap: 4px; padding: 5px 0; }
+.week-strip button[aria-pressed=true] { outline: 1px solid var(--ink); background: #eff1e6; }
+.week-strip b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+.week-strip .lit { background: var(--ink); color: var(--lime); }
+.journal-entry { display: flex; gap: 16px; border-top: 1px solid var(--line); padding: 10px 0; }
+.journal-entry time { font-variant-numeric: tabular-nums; }
+.journal details { margin-bottom: 0; }
