@@ -5,6 +5,7 @@ import zipfile
 from pathlib import Path
 
 from listening_photos import prepare_photos
+from split_bank import split_bank
 
 root = Path(__file__).resolve().parents[1]
 target = root / "site/data"
@@ -57,4 +58,5 @@ for q in questions:
     for name in q["imgs"] + groups.get(q["g"], ["",[]])[1]:
         assert (target/"images"/name).is_file()
 (target/"bank.json").write_text(json.dumps(dict(questions=questions,groups=groups,sets=sets),ensure_ascii=False,separators=(",",":")))
+split_bank(target)
 print(f"{len(questions)} questions, {len(sets)} collections")

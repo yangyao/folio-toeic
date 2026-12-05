@@ -19,7 +19,7 @@ createServer(async(req,res)=>{
     const file=resolve(root,'.'+(path==='/'?'/index.html':path));
     if(!file.startsWith(root+sep) || !(await stat(file)).isFile())throw Error();
     res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');
-    if (path === '/data/bank.json') {
+    if (path.startsWith('/data/') && path.endsWith('.json')) {
       res.setHeader('Vary','Accept-Encoding');
       if (/(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers['accept-encoding'] || '')) {
         res.setHeader('Content-Encoding','gzip');

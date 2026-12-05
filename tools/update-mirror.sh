@@ -25,7 +25,7 @@ git archive "$target" | tar -xf - -C "$stage"
 (cd "$stage" && npm ci --omit=dev --no-audit --no-fund)
 mkdir -p "$stage/node_modules"
 rebuild=false
-if ! git diff --quiet "$old" "$target" -- tools/import_bank.py tools/listening_photos.py; then
+if ! git diff --quiet "$old" "$target" -- tools/import_bank.py tools/listening_photos.py tools/split_bank.py; then
   rebuild=true
   ln -s "$base/references" "$stage/references"
   (cd "$stage" && "$base/.venv/bin/python" tools/import_bank.py)

@@ -10,7 +10,7 @@ let state = {latest:{},session:null};
 let page = 'home', part = 0, set = 'day1', timer;
 let bank;
 try {
-  const response = await fetch('data/bank.json');
+  const response = await fetch('data/catalog.json');
   if (!response.ok) throw Error(response.status);
   bank = await response.json();
 } catch (error) {
@@ -23,7 +23,25 @@ app.removeAttribute('aria-label');
 app.setAttribute('aria-busy','false');
 document.querySelector('header nav').inert=false;
 document.querySelector('#learner-name').disabled=false;
-const all = bank.questions;
+const all = Object.entries(bank.catalog).flatMap(([set,rows])=>rows.map(([id,p,n,a])=>({id,set,p,n,a})));
+bank.groups={};
+const setRequests=new Map();
+const loadedSets=new Set();
+function loadSet(set){
+  if(!setRequests.has(set)){
+    const request=fetch('data/sets/'+encodeURIComponent(set)+'.json',{signal:AbortSignal.timeout(30000)})
+      .then(response=>{
+        if(!response.ok)throw Error(response.status);
+        return response.json();
+      }).then(data=>{
+        for(const question of data.questions)byId.set(question.id,question);
+        Object.assign(bank.groups,data.groups);
+        loadedSets.add(set);
+      }).catch(error=>{setRequests.delete(set);throw error;});
+    setRequests.set(set,request);
+  }
+  return setRequests.get(set);
+}
 const byId = new Map(all.map(q => [q.id,q]));
 const dialog=document.querySelector('#learner-dialog');
 const learnerForm=document.querySelector('#learner-form');
@@ -173,9 +191,22 @@ function library() {
     ${segments('题型','library-part',choices,String(part))}
     ${button('开始练习 · '+filtered().length+' 题','practice','primary')}</section>`;
 }
-function start(pool,exam=false, mode=null) {
+async function start(pool,exam=false, mode=null) {
   if (!pool.length) return;
   if(state.session && !confirm('开始新练习将取代尚未完成的进度。继续吗？')) return;
+  const origin=page, learner=cloud.name;
+  const version=++renderVersion;
+  app.setAttribute('aria-busy','true');
+  app.innerHTML='<section class="question" aria-hidden="true"><i class="sk sk-heading"></i><i class="sk sk-row"></i><i class="sk sk-row"></i></section>';
+  try{await loadSet(pool[0].set);}
+  catch{
+    if(version!==renderVersion)return;
+    app.setAttribute('aria-busy','false');
+    app.innerHTML='<section class="panel" role="alert"><p>试卷加载失败。</p><button class="primary">重试</button></section>';
+    app.querySelector('button').onclick=()=>start(pool,exam,mode);
+    return;
+  }
+  if(version!==renderVersion || page!==origin || learner!==cloud.name)return;
   const seconds=pool.reduce((n,q)=>n+(q.p<=4?27:45),0);
   state.session={ids:pool.map(q=>q.id),i:0,answers:{},exam,mode,phase:mode==='full'?'listening':null,end:exam?Date.now()+(mode==='full'?2700:seconds)*1000:0};
   save(); navigate('session');
@@ -326,7 +357,7 @@ function result() {
 }
 let wrongLimit=20;
 function wrongView(){
-  const list=wrong();
+  const list=wrong().map(q=>byId.get(q.id));
   return `<h2>错题本</h2><div class="panel"><div class="metric">${list.length}</div><p>待复习</p>${list.length?button('重练错题','retry','primary'):button('补充练习','bank')}</div>
     ${list.slice(0,wrongLimit).map(q=>`<details class="vocab-row"><summary>${sourceTitle(q)}</summary><p>${escape(q.stem)}</p><p>正确答案 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${vocabTools(q,true)}</details>`).join('')}
     ${list.length>wrongLimit?button('显示更多','more-wrong'):''}`;
@@ -343,10 +374,34 @@ function tick(){
   const clock=document.querySelector('#clock');
   if(clock)clock.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 }
+let renderVersion=0;
+function detailsForPage(){
+  if(page==='session')return [state.session?.ids[state.session.i]];
+  if(page==='review')return [cards().find(c=>c.id===activeCard)?.source];
+  if(page==='wrong')return wrong().slice(0,wrongLimit).map(q=>q.id);
+  if(page==='result')return state.last.ids;
+  return [];
+}
 function render(){
+  const version=++renderVersion;
   app.dataset.page=page;
   clearInterval(timer);
   document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page));
+  const missing=[...new Set(detailsForPage().map(id=>byId.get(id)?.set).filter(set=>set&&!loadedSets.has(set)))];
+  if(missing.length){
+    app.setAttribute('aria-busy','true');
+    app.innerHTML='<section class="question" aria-hidden="true"><i class="sk sk-heading"></i><i class="sk sk-row"></i><i class="sk sk-row"></i></section>';
+    Promise.all(missing.map(loadSet)).then(()=>{
+      if(version===renderVersion)render();
+    }).catch(()=>{
+      if(version!==renderVersion)return;
+      app.setAttribute('aria-busy','false');
+      app.innerHTML='<section class="panel" role="alert"><p>题目加载失败。</p><button class="primary">重试</button></section>';
+      app.querySelector('button').onclick=render;
+    });
+    return;
+  }
+  app.setAttribute('aria-busy','false');
   if(page==='vocab')app.innerHTML=vocabulary();
   if(page==='review')app.innerHTML=reviewView();
   if(page==='brief')app.innerHTML=briefing();
