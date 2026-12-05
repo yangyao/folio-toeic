@@ -7,7 +7,7 @@ description: 对 folio-toeic（托业刷题应用，toeic.phpman.top）执行真
 
 ## 必读
 
-1. 先读 `AGENTS.md`（工作约定）与 `docs/E2E-PLAYBOOK.md`（多 profile 实测手册：登录流程、驱动命令、检查清单、环境坑、并行策略）。
+1. 先读 `AGENTS.md`（工作约定），再严格按本目录的 `runbook.md`（多 profile 实测手册：登录流程、驱动命令、检查清单、环境坑、并行策略）执行。
 2. 测试账号一律用 `e2e-*` 前缀，绝不使用真实用户档案（曾有测试覆盖真实用户进行中考试的事故）。
 3. 浏览器控制用 kimi-webbridge skill。
 
