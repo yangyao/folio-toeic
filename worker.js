@@ -5,12 +5,17 @@ const reply = (status, data = {}) => Response.json(data, {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (env.CN_LEARNER_ORIGIN && !pathname.startsWith('/api/') && request.cf?.country === 'CN') {
+    const navigation = request.headers.get('Sec-Fetch-Mode') === 'navigate' ||
+      (!request.headers.has('Sec-Fetch-Mode') && (pathname === '/' || pathname.endsWith('.html')));
+    if (env.CN_LEARNER_ORIGIN && request.method === 'GET' && navigation &&
+        !pathname.startsWith('/api/') && request.cf?.country === 'CN') {
       const url = new URL(request.url);
       const mirror = new URL(env.CN_LEARNER_ORIGIN);
       mirror.pathname = pathname;
       mirror.search = url.search;
-      if (mirror.protocol === 'https:') return Response.redirect(mirror.href, 302);
+      if (mirror.protocol === 'https:' || mirror.origin === 'http://hk.wwszxc.tax:33932') {
+        return new Response(null, {status:302, headers:{Location:mirror.href,'Cache-Control':'private, no-store'}});
+      }
     }
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (pathname !== '/api/learner') return reply(404);

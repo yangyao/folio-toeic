@@ -32,7 +32,7 @@ npx wrangler deploy
 
 在 iPhone 的 Safari 打开部署网址，选择“分享 → 添加到主屏幕”。首次做题时输入名字，换设备输入同名即可续做。同名档案允许共享读写。
 
-大陆镜像升级到此版本并提供 HTTPS 后，可设置 Worker 变量 CN_LEARNER_ORIGIN 启用地区分流。所有入口的 /api/learner 请求都需到同一个 D1。
+大陆访客打开主站页面时会跳转至 CN_LEARNER_ORIGIN 配置的镜像。当前使用已验证的 HTTP 穿透地址，后续可直接换成 HTTPS 地址。所有入口的 /api/learner 请求都需到同一个 D1。
 
 ## 内网镜像更新
 
