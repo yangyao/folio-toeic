@@ -76,9 +76,9 @@ function sessionView() {
   const material=q.p<=4?(reveal&&passage?`<details><summary>听力原文</summary>${text}</details>`:''):passage?text:'';
   const options=Object.entries(q.opts).map(([k,v])=>{
     const cls=reveal&&k===q.a?'correct':choice===k?(reveal?'incorrect':'chosen'):'';
-    return `<button class="option ${cls}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'选项 '+escape(k):escape(v)}</button>`;
+    return `<button class="option ${cls}" aria-pressed="${choice===k}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'选项 '+escape(k):escape(v)}</button>`;
   }).join('');
-  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article class="material">${material}${images(figures)}</article>`:''}<section class="question"><small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}<p class="english">${escape(q.p<=2&&!reveal?'聆听后选出最佳答案':q.stem||'选出最适合此题的答案。')}</p>${options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}<div class="actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
+  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}<p class="english">${escape(q.p<=2&&!reveal?'聆听后选出最佳答案':q.stem||'选出最适合此题的答案。')}</p>${options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
 function finish() {
   const s=state.session;
@@ -128,6 +128,10 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.jump){
+    document.getElementById(b.dataset.jump)?.scrollIntoView({block:'start'});
+    return;
+  }
   const [action,value]=(b.dataset.action||b.dataset.nav||'').split(':');
   const s=state.session;
   if(s?.exam && s.end<=Date.now()){tick();return;}
@@ -142,7 +146,15 @@ document.addEventListener('click',e=>{
     case 'answer':{
       const id=s.ids[s.i];s.answers[id]=value;
       if(!s.exam)state.latest[id]=byId.get(id).a===value;
-      save();render();break;
+      save();
+      if(s.exam){
+        for(const option of document.querySelectorAll('.option')){
+          const selected=option.dataset.action==='answer:'+value;
+          option.classList.toggle('chosen',selected);
+          option.setAttribute('aria-pressed',String(selected));
+        }
+      } else render();
+      break;
     }
     case 'prev':s.i--;save();navigate('session');break;
     case 'next':
