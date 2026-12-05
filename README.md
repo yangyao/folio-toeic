@@ -10,12 +10,18 @@
 
 ![首页](docs/screenshots/home-desktop.png)
 
+### 桌面端
+
 | | |
 | --- | --- |
-| ![移动端首页](docs/screenshots/home-mobile.png) | ![模拟试卷列表](docs/screenshots/set-picker-desktop.png) |
-| ![阅读理解](docs/screenshots/exam-reading-desktop.png) | ![听力作答](docs/screenshots/listening-mobile.png) |
+| ![补充练习与套题选择](docs/screenshots/set-picker-desktop.png) | ![阅读理解](docs/screenshots/exam-reading-desktop.png) |
 | ![错题本](docs/screenshots/wrong-desktop.png) | ![词汇复习](docs/screenshots/vocab-review-desktop.png) |
-| ![词汇本](docs/screenshots/vocab-desktop.png) | ![移动端菜单](docs/screenshots/drawer-mobile.png) |
+
+### 移动端
+
+| | | |
+| --- | --- | --- |
+| ![首页](docs/screenshots/home-mobile.png) | ![听力作答](docs/screenshots/listening-mobile.png) | ![抽屉菜单](docs/screenshots/drawer-mobile.png) |
 
 ## 选一种方式开始
 
