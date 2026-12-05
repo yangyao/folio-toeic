@@ -6,7 +6,7 @@ import {stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import learner from './learner-proxy.js';
 const root=resolve('site');
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.ogg':'audio/ogg','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
 createServer(async(req,res)=>{
   try {
     const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);

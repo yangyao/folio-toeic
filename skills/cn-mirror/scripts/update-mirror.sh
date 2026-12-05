@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run from a clean macOS mirror checkout, under its existing launchd user.
+# Run from a clean mirror checkout, under its existing launchd user.
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export GIT_TERMINAL_PROMPT=0
@@ -23,16 +23,6 @@ trap cleanup EXIT
 git archive "$target" | tar -xf - -C "$stage"
 # Use exactly the production dependencies of the candidate.
 (cd "$stage" && npm ci --omit=dev --no-audit --no-fund)
-mkdir -p "$stage/node_modules"
-rebuild=false
-if ! git diff --quiet "$old" "$target" -- tools/import_bank.py tools/listening_photos.py tools/split_bank.py; then
-  rebuild=true
-  rm -rf "$stage/references"   # archive may have extracted a tracked references dir
-  ln -s "$base/references" "$stage/references"
-  (cd "$stage" && "$base/.venv/bin/python" tools/import_bank.py)
-else
-  ln -s "$base/site/data" "$stage/site/data"
-fi
 (cd "$stage" && node --test tests/*.mjs)
 # Probe the application itself, including its proxy to the production D1 API.
 health(){
@@ -67,10 +57,6 @@ rollback(){
     mv node_modules "$stage/rejected_modules" 2>/dev/null || true
     mv "$stage/previous_modules" node_modules
   fi
-  if [[ -d "$stage/previous_data" ]]; then
-    mv site/data "$stage/rejected_data" 2>/dev/null || true
-    mv "$stage/previous_data" site/data
-  fi
   launchctl kickstart -k "$label"
   echo "Rolled back to $old" >&2
   exit 1
@@ -78,10 +64,6 @@ rollback(){
 trap rollback ERR
 if [[ -d node_modules ]]; then mv node_modules "$stage/previous_modules"; fi
 mv "$stage/node_modules" node_modules
-if "$rebuild"; then
-  mv site/data "$stage/previous_data"
-  mv "$stage/site/data" site/data
-fi
 launchctl kickstart -k "$label"
 health 8766
 trap - ERR

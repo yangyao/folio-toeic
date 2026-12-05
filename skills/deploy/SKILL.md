@@ -27,7 +27,7 @@ npx wrangler dev
 
 ## 首次自建部署（新 Cloudflare 账户）
 
-从 README 的部署按钮进入 Cloudflare 授权部署，或手动：创建 D1 数据库 → 将数据库 ID 填入 `wrangler.jsonc` 的 DB 绑定 → `npm ci && npm run build && npm run deploy`。`npm run build` 会下载来源素材并生成题库；`npm run deploy` 会执行 D1 迁移并发布。
+从 README 的部署按钮进入 Cloudflare 授权部署，或手动：创建 D1 数据库 → 将数据库 ID 填入 `wrangler.jsonc` 的 DB 绑定 → `npm ci && npm run deploy`。题库数据已随仓库提交，无需构建；仅当修改了加工规则需要重新生成时才运行 `npm run build`（见 `skills/build-data/SKILL.md`）。
 
 ## 镜像站（中国大陆访客分流）
 

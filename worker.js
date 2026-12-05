@@ -9,13 +9,10 @@ export default {
       (!request.headers.has('Sec-Fetch-Mode') && (pathname === '/' || pathname.endsWith('.html')));
     if (env.CN_LEARNER_ORIGIN && request.method === 'GET' && navigation &&
         !pathname.startsWith('/api/') && request.cf?.country === 'CN') {
-      const url = new URL(request.url);
       const mirror = new URL(env.CN_LEARNER_ORIGIN);
       mirror.pathname = pathname;
-      mirror.search = url.search;
-      {
-        return new Response(null, {status:302, headers:{Location:mirror.href,'Cache-Control':'private, no-store'}});
-      }
+      mirror.search = new URL(request.url).search;
+      return new Response(null, {status:302, headers:{Location:mirror.href,'Cache-Control':'private, no-store'}});
     }
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (pathname !== '/api/learner') return reply(404);

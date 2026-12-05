@@ -1,4 +1,4 @@
-"""Build the static bank from the two local reference checkouts and resource archive."""
+"""Build the static bank from the local reference checkout and resource archive."""
 import json
 import sqlite3
 import zipfile

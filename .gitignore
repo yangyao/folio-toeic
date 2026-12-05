@@ -1,4 +1,7 @@
 references/
+site/data/bank.json
+.claude/
+.opencode/
 *.db*
 .env*
 node_modules

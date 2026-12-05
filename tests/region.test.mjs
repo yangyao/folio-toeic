@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.js';
-const vars={CN_LEARNER_ORIGIN:'http://hk.wwszxc.tax:33932'};
+const vars={CN_LEARNER_ORIGIN:'https://mirror.example.com'};
 const env={...vars,ASSETS:{fetch:()=>new Response('main')}};
 function route(country,path,mode){
   const request=new Request('https://toeic.phpman.top'+path,{headers:{'Sec-Fetch-Mode':mode}});

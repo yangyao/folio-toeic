@@ -37,7 +37,7 @@
 
 [![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fyangyao%2Ffolio-toeic)
 
-登录 Cloudflare、连接 GitHub 并确认部署后，Workers Builds 会生成题库，并为你的站点准备独立的学习记录数据库。[部署说明](skills/deploy/SKILL.md)
+登录 Cloudflare、连接 GitHub 并确认部署后，Cloudflare 会为你的站点准备独立的学习记录数据库；题库数据已随仓库提供，部署完成即可开始练习。[部署说明](skills/deploy/SKILL.md)
 
 ## 反馈
 

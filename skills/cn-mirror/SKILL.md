@@ -28,11 +28,12 @@ CN 访客 ──302──▶ 镜像站（frp 内网穿透隧道）
 
 ## 初始化（新镜像机）
 
+`site/data` 成品数据已随仓库提交，克隆即可运行，无需迁移素材或重建题库。
+
 1. SSH 到镜像机，克隆本仓库到 `/Users/yangyao/folio-toeic`
-2. 迁移素材：`references/`（full.zip、bank.db、listening-pages、toeic-trainer）与 `.venv`（Python + Pillow）
-3. `npm ci --omit=dev`，然后重建题库：`.venv/bin/python tools/import_bank.py`
-4. 安装 `~/Library/LaunchAgents/com.yangyao.toeic-site.plist`（program=`/opt/homebrew/bin/node tools/dev.mjs`，workingdir=checkout）与 `com.yangyao.toeic-update.plist`（bash 运行 `skills/cn-mirror/scripts/update-mirror.sh`，RunInterval 300 秒）
-5. `launchctl bootstrap gui/$(id -u) <两个 plist>`，验证 `curl http://127.0.0.1:8766/style.css` 返回 200
+2. `npm ci --omit=dev`
+3. 安装 `~/Library/LaunchAgents/com.yangyao.toeic-site.plist`（program=`/opt/homebrew/bin/node tools/dev.mjs`，workingdir=checkout）与 `com.yangyao.toeic-update.plist`（bash 运行 `skills/cn-mirror/scripts/update-mirror.sh`，RunInterval 300 秒）
+4. `launchctl bootstrap gui/$(id -u) <两个 plist>`，验证 `curl http://127.0.0.1:8766/style.css` 返回 200
 
 ## 日常运维
 
@@ -42,7 +43,7 @@ CN 访客 ──302──▶ 镜像站（frp 内网穿透隧道）
 
 ## 故障排查
 
-- **重建题库报 `references/full.zip` 符号链接 FileNotFoundError**（2026-12-05 起在需要重建的更新中复现）：不要纠缠符号链接，直接采用**全新克隆方案**——停两个 launchd 服务 → 旧 checkout 留档改名 → 全新克隆 → 迁移 `references/` 与 `.venv` → 重建 → 重新 bootstrap 服务（2026-12-05 验证通过）
+- **更新失败且日志含本地改动冲突**：先 `git status --porcelain` 查看残留，确认无用后 `git checkout -- .` 再重试；反复失败则采用**全新克隆方案**——停两个 launchd 服务 → 旧 checkout 留档改名 → 全新克隆 → `npm ci --omit=dev` → 重新 bootstrap 服务（2026-12-05 验证通过）
 - **同步后内容未变化**：先确认访客走的是镜像还是主站（CN 重定向只在导航请求时发生）；再比对镜像机 checkout 的 `git rev-parse HEAD` 与 GitHub main
 - 服务管理：`launchctl print gui/$(id -u)/com.yangyao.toeic-site`；`launchctl kickstart -k gui/$(id -u)/com.yangyao.toeic-site` 重启
 
