@@ -1,4 +1,5 @@
-references
+references/*
+!references/extra_explanations.json
 *.db*
 .env*
 node_modules
