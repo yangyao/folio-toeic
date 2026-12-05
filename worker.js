@@ -47,6 +47,15 @@ export default {
       if (!Number.isSafeInteger(body?.revision) || body.revision < 0 || !body.state?.latest || typeof body.state.latest !== 'object') return reply(400);
       const { revision, state } = body;
       const snapshot = JSON.stringify(state);
+      const existing = revision !== 0
+        ? await env.DB.prepare('SELECT snapshot FROM progress WHERE id=? AND revision=?').bind(id,revision).first()
+        : null;
+      if (revision !== 0 && !existing) return reply(409);
+      // Archive the previous snapshot so accidental overwrites can be rolled back.
+      await env.DB.batch(revision === 0 ? [] : [
+        env.DB.prepare('INSERT OR IGNORE INTO progress_history VALUES (?,?,?,datetime(\'now\'))').bind(id,revision,existing.snapshot),
+        env.DB.prepare('DELETE FROM progress_history WHERE id=? AND revision NOT IN (SELECT revision FROM progress_history WHERE id=? ORDER BY revision DESC LIMIT 19)').bind(id,id),
+      ]);
       const statement = revision === 0
         ? env.DB.prepare('INSERT OR IGNORE INTO progress VALUES (?,1,?)').bind(id,snapshot)
         : env.DB.prepare('UPDATE progress SET revision=revision+1,snapshot=? WHERE id=? AND revision=?').bind(snapshot,id,revision);
