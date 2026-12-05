@@ -1,1 +1,1 @@
-{"name":"folio-toeic","private":true,"type":"module","scripts":{"dev":"node tools/dev.mjs"},"dependencies":{"@libsql/client":"^0.15.0"},"devDependencies":{"wrangler":"^4.171.0"}}
+{"name":"folio-toeic","private":true,"type":"module","scripts":{"dev":"node tools/dev.mjs"},"devDependencies":{"wrangler":"^4.171.0"}}

@@ -1,6 +1,6 @@
 # Folio 托业模考
 
-以完整试卷为单位的托业练习网站。支持分段计时、错题回顾、iPhone 主屏幕启动，以及基于恢复码的进度备份。
+以完整试卷为单位的托业练习网站。支持分段计时、错题回顾、iPhone 主屏幕启动，以及按名字保存的云端学习档案。
 
 ## 本地运行
 
@@ -19,7 +19,7 @@ npm run dev
 
 导入脚本会裁出 Test 01–10 每道照片题的独立图片。发行包缺少的七张扫描页取自 [原始精读解析包](https://github.com/TastyHeadphones/TOEIC/tree/219d18b483ee24e089bd0d608768c2a541f9fc26)，缓存在 references/listening-pages。
 
-浏览器打开 http://127.0.0.1:8765 。本地备份使用 SQLite 文件。
+浏览器打开 http://127.0.0.1:8765 。开发服务将进度请求转发到正式站 D1，请使用独立的测试名字。
 
 ## Cloudflare
 
@@ -30,4 +30,6 @@ npx wrangler d1 migrations apply DB --remote
 npx wrangler deploy
 ```
 
-在 iPhone 的 Safari 打开部署网址，选择“分享 → 添加到主屏幕”。如需跨设备恢复，先在页面底部启用自动备份并私下保存恢复码。
+在 iPhone 的 Safari 打开部署网址，选择“分享 → 添加到主屏幕”。首次做题时输入名字，换设备输入同名即可续做。同名档案允许共享读写。
+
+大陆镜像升级到此版本并提供 HTTPS 后，可设置 Worker 变量 CN_LEARNER_ORIGIN 启用地区分流。所有入口的 /api/learner 请求都需到同一个 D1。

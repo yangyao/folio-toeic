@@ -5,15 +5,18 @@ const reply = (status, data = {}) => Response.json(data, {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname !== '/api/progress' && request.cf?.country === 'CN') {
+    if (env.CN_LEARNER_ORIGIN && !pathname.startsWith('/api/') && request.cf?.country === 'CN') {
       const url = new URL(request.url);
-      return Response.redirect(`http://hk.wwszxc.tax:33932${pathname}${url.search}`, 302);
+      const mirror = new URL(env.CN_LEARNER_ORIGIN);
+      mirror.pathname = pathname;
+      mirror.search = url.search;
+      if (mirror.protocol === 'https:') return Response.redirect(mirror.href, 302);
     }
-    if (pathname !== '/api/progress') return env.ASSETS.fetch(request);
-    const secret = /^Bearer ([0-9a-f]{48})$/.exec(request.headers.get('Authorization') || '')?.[1];
-    if (!secret) return reply(401);
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
-    const id = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (pathname !== '/api/learner') return reply(404);
+    const name = (new URL(request.url).searchParams.get('name') || '').normalize('NFKC').trim();
+    if (!name || name.length > 48 || /[\u0000-\u001f\u007f]/.test(name)) return reply(400);
+    const id = 'name:' + name;
     try {
       if (request.method === 'GET') {
         const row = await env.DB.prepare('SELECT revision,snapshot FROM progress WHERE id=?').bind(id).first();

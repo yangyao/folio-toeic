@@ -1,3 +1,4 @@
+import {newId} from './id.js';
 // Calendar days follow the device's local time, including daylight-saving changes.
 export function dayKey(date) {
   const pad = n => String(n).padStart(2, '0');
@@ -8,7 +9,7 @@ export function relativeDay(date, offset) {
 }
 function entryFor(state, date) {
   const session = state.session;
-  session.journalId ||= crypto.randomUUID();
+  session.journalId ||= newId();
   state.journal ||= {};
   const day = state.journal[dayKey(date)] ||= {};
   return day[session.journalId] ||= {at:date.getTime(), first:session.ids[0], mode:session.mode || 'practice', ids:[]};

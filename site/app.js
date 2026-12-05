@@ -1,12 +1,12 @@
 import {schedule,dueCards,normalizeTerm} from './vocabulary.js';
 import {dayKey,relativeDay,recordAnswer,recordFinish,dayStats,weekStats} from './journal.js';
-import {configureBackup} from './backup.js';
+import {cloudProgress} from './cloud.js';
+import {newId} from './id.js';
 const app = document.querySelector('#app');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button = (label, action, cls='') => `<button class="${cls}" data-action="${escape(action)}">${escape(label)}</button>`;
 const names = ['','照片描述','应答问题','简短对话','简短独白','句子填空','短文填空','阅读理解'];
-const key = 'folio.progress.v1';
-let state = JSON.parse(localStorage.getItem(key) || '{"latest":{},"session":null}');
+let state = {latest:{},session:null};
 let page = 'home', part = 0, set = 'day1', timer;
 let bank;
 try {
@@ -19,14 +19,64 @@ try {
 }
 const all = bank.questions;
 const byId = new Map(all.map(q => [q.id,q]));
-const queueBackup = configureBackup(() => state, restored => {
-  state=restored;
-  localStorage.setItem(key,JSON.stringify(state));
-  navigate('home');
+const dialog=document.querySelector('#learner-dialog');
+const learnerForm=document.querySelector('#learner-form');
+const nameButton=document.querySelector('#learner-name');
+const syncButton=document.querySelector('#cloud-action');
+const cloud=cloudProgress(()=>state,(message,action)=>{
+  document.querySelector('#cloud-status').textContent=message;
+  syncButton.hidden=!action;syncButton.dataset.action=action||'';
+  syncButton.textContent=action==='retry'?'重试':action==='reload'?'读取云端':'';
 });
-const save = () => {
-  localStorage.setItem(key, JSON.stringify(state));
-  queueBackup();
+const save=()=>cloud.save();
+let afterSelect=null;
+async function askName(next=null){
+  if(cloud.pending){
+    await cloud.flush();
+    if(cloud.pending){alert('当前进度尚未保存，请先处理页面顶部的保存提示。');return;}
+  }
+  afterSelect=next;
+  learnerForm.elements.name.value=cloud.name;
+  document.querySelector('#learner-error').textContent='';
+  dialog.showModal();learnerForm.elements.name.focus();
+}
+nameButton.onclick=()=>askName();
+document.querySelector('#learner-cancel').onclick=()=>dialog.close();
+function activate(name,data){
+  state=data.state;activeCard=null;revealed=false;selectedDay=null;
+  cloud.use(name,data.revision);nameButton.textContent=name+' · 切换';
+}
+learnerForm.onsubmit=async event=>{
+  event.preventDefault();
+  const name=learnerForm.elements.name.value.normalize('NFKC').trim();
+  if(!name || name.length>48)return;
+  const submit=learnerForm.querySelector('.primary');if(submit.disabled)return;
+  submit.disabled=true;
+  try{
+    const data=await cloud.open(name);
+    if(!dialog.open)return;
+    if(cloud.pending)throw Error('旧档案尚未保存，请稍后再切换。');
+    // One-time opt-in import for an empty cloud profile. Never write browser storage.
+    let imported=false;
+    if(!data.revision){
+      let old;
+      try{old=JSON.parse(localStorage.getItem('folio.progress.v1'));}catch{}
+      if(old?.latest && confirm('发现旧版本机记录。将它导入“'+name+'”的空白云端档案？')){
+        data.state=old;imported=true;
+      }
+    }
+    activate(name,data);dialog.close();
+    if(imported)save();
+    const next=afterSelect;afterSelect=null;
+    if(next && !state.session)next();else navigate('home');
+  }catch{document.querySelector('#learner-error').textContent='未能打开云端档案，请重试。';}
+  finally{submit.disabled=false;}
+};
+syncButton.onclick=async()=>{
+  if(!cloud.conflict){await cloud.flush();return;}
+  if(!confirm('放弃本页未保存的更改，读取最新云端进度？'))return;
+  try{const data=await cloud.open(cloud.name);activate(cloud.name,data);navigate('home');}
+  catch{document.querySelector('#cloud-status').textContent='读取失败，请重试。';}
 };
 const filtered = () => all.filter(q => (!part || q.p === part) && (!set || q.set === set));
 const wrong = () => all.filter(q => state.latest[q.id] === false);
@@ -60,7 +110,7 @@ function journalCard() {
   }).join('');
   const rows=stats.entries.flatMap(entry=>{
     const items=[];
-    if(entry.ids.length)items.push({at:entry.at,text:`已答 ${entry.ids.length} 题${entry.corrected?.length?' · 重新答对 '+entry.corrected.length+' 题':''}${entry.part?' · 最近作答 Part '+escape(entry.part):''}`});
+    if(entry.ids.length)items.push({at:entry.at,text:`已答 ${Number(entry.ids.length)} 题${entry.corrected?.length?' · 重新答对 '+Number(entry.corrected.length)+' 题':''}${entry.part?' · 最近作答 Part '+escape(entry.part):''}`});
     if(entry.result)items.push({at:entry.result.at,text:`已完成 · 答对 ${Number(entry.result.score)} / ${Number(entry.result.total)} 题`});
     return items.map(item=>({...item,title:activityTitle(entry)}));
   }).sort((a,b)=>b.at-a.at);
@@ -75,8 +125,8 @@ function home() {
   const next = papers.find(([id])=>!latest[id]) || papers[0];
   const active = state.session;
   const title = active ? bank.sets[byId.get(active.ids[0]).set] : next[1];
-  const list = papers.map(([id,name]) => `<button class="set" data-action="paper:${id}"><b>${escape(name)}</b><span>${latest[id] ? '最近成绩 '+latest[id].score+'/200' : '200 题 · 120 分钟'}　→</span></button>`).join('');
-  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">${active?'进行中':'模拟考试'}</div><h1>${escape(title)}</h1><p>${active ? '第 '+(active.i+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('选择考试范围　→','paper:'+next[0],'primary')}</section>${journalCard()}<div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
+  const list = papers.map(([id,name]) => `<button class="set" data-action="paper:${id}"><b>${escape(name)}</b><span>${latest[id] ? '最近成绩 '+Number(latest[id].score)+'/200' : '200 题 · 120 分钟'}　→</span></button>`).join('');
+  return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">${active?'进行中':'模拟考试'}</div><h1>${escape(title)}</h1><p>${active ? '第 '+(Number(active.i)+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('选择考试范围　→','paper:'+next[0],'primary')}</section>${journalCard()}<div class="columns"><section><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section><aside class="panel"><h2>我的模考</h2><div class="metric">${Object.keys(latest).length} / ${papers.length}</div><p>已完成试卷</p>${state.last?button('最近一次作答结果','result'):''}<div class="row">待复习错题 <b>${wrong().length}</b></div>${button('打开错题本','wrong')}</aside></div>`;
 }
 function segments(label,group,items,current) {
   return `<fieldset class="segments ${group}"><legend>${label}</legend><div>${items.map(([value,text])=>
@@ -133,7 +183,7 @@ function sessionView() {
     const cls=reveal&&k===q.a?'correct':choice===k?(reveal?'incorrect':'chosen'):'';
     return `<button class="option ${cls}" aria-pressed="${choice===k}" data-action="answer:${escape(k)}" ${reveal?'disabled':''}><b>${escape(k)}</b> ${q.p<=2&&!reveal?'':escape(v)}</button>`;
   }).join('');
-  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${s.i+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}${vocabTools(q,reveal && choice!==q.a)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
+  return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${Number(s.i)+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?`<p><audio controls src="data/audio/${encodeURIComponent(q.audio)}"></audio></p>`:''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${escape(q.exp)}</p>`:''}${vocabTools(q,reveal && choice!==q.a)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
 const cards = () => state.vocabulary || [];
 const sourceTitle = q => escape(bank.sets[q.set])+' · Part '+q.p+' · 第 '+q.n+' 题';
@@ -176,7 +226,7 @@ form.onsubmit=e=>{
   }
   const existing=cards().find(c=>c.id===editing);
   if(existing)Object.assign(existing,{term,meaning});
-  else (state.vocabulary ||= []).push({id:crypto.randomUUID(),kind:'word',term,meaning,source:wordSource,due:Date.now(),level:0,misses:0});
+  else (state.vocabulary ||= []).push({id:newId(),kind:'word',term,meaning,source:wordSource,due:Date.now(),level:0,misses:0});
   save();wordDialog.close();
   if(page==='vocab')render();
 };
@@ -286,7 +336,11 @@ document.addEventListener('click',e=>{
     document.getElementById(b.dataset.jump)?.scrollIntoView({block:'start'});
     return;
   }
+  if(!b.dataset.action && !b.dataset.nav)return;
   const [action,value]=(b.dataset.action||b.dataset.nav||'').split(':');
+  if(!cloud.name && ['begin','practice','retry','word','review'].includes(action)){
+    void askName(()=>b.click());return;
+  }
   const s=state.session;
   if(s?.exam && s.end<=Date.now()){tick();return;}
   switch(action){
@@ -296,7 +350,7 @@ document.addEventListener('click',e=>{
     case 'remove':if(confirm('从词汇本中移除这张卡片？')){state.vocabulary=cards().filter(c=>c.id!==value);save();render();}break;
     case 'collect':
       if(!cards().some(c=>c.kind==='question' && c.source===value)){
-        (state.vocabulary ||= []).push({id:crypto.randomUUID(),kind:'question',source:value,due:Date.now(),level:0,misses:1});save();
+        (state.vocabulary ||= []).push({id:newId(),kind:'question',source:value,due:Date.now(),level:0,misses:1});save();
       }
       b.disabled=true;b.textContent='已加入词汇本';break;
     case 'review':nextCard();break;
