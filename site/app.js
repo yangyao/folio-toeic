@@ -406,24 +406,53 @@ function vocabulary(){
   const next=Math.min(...(cards().length?cards().map(c=>c.due):[Date.now()]));
   const catalog=toeic600||{topics:[],words:[]};
   const inReview=new Map(toeicCards.map(c=>[normalizeTerm(c.term),c]));
+  const round=state.wordReview;
+  const roundGroup=round?.group||'';
+  const mineDue=dueCards(userCards).length;
+  const mineRound=round&&roundGroup==='我的收藏';
+
+  // 统一学习面板：大数字待复习 + 说明行 + 操作区（+ 可选本轮进度条）
+  const studyPanel=(dueCount,info,inner,progress)=>{
+    const bar=progress?`<p class="muted">本轮进度</p><div aria-hidden="true">${reviewProgress(progress)}</div>`:'';
+    return `<section class="panel"><b class="metric">${dueCount}</b> 张待复习<p class="muted">${info}</p>${bar}<div>${inner}</div></section>`;
+  };
+
+  // 我的收藏 tab
+  const minePanel=()=>{
+    const inner=mineRound?reviewProgress(mineRound)+button('继续本轮','review','primary')
+      :mineDue?button('学习收藏 · '+mineDue+' 张待复习','review','primary')
+      :userCards.length?'<p class="muted">暂无到期的收藏词条。</p>':'还没有收藏的词条。';
+    return studyPanel(mineDue,`收藏 ${userCards.length} 个词条`,inner,mineRound?mineRound:null);
+  };
+
+  // 核心词汇：每个主题分组展开即同构学习面板
   const topicGroups=catalog.topics.map(t=>{
     const words=catalog.words.filter(w=>w.topic===t.title);
-    const rows=words.map(w=>{
-      const card=inReview.get(normalizeTerm(w.term));
-      const status=card?`<p class="muted">${dueLabel(card.due)} · 已学</p>`:'';
-      return `<details class="vocab-row"><summary>${escape(w.term)} <small>${escape(w.type)} ${escape(w.ipa)}</small></summary><p>${escape(w.zh||'')}</p><p class="english">${escape(w.ex||'')}</p>${status}</details>`;
-    }).join('');
-    const unlearned=words.filter(w=>!inReview.get(normalizeTerm(w.term))).length;
-    const studyBtn=button(unlearned?`学习本组 · ${unlearned} 新词`:'复习本组','toeic-study:'+encodeURIComponent(t.title),'topic-study');
-    return `<details class="vocab-topic"><summary><span>${escape(t.title)} · ${words.length} 词</span></summary><div class="vocab-tools">${studyBtn}</div>${rows}</details>`;
+    const groupCards=words.map(w=>inReview.get(normalizeTerm(w.term))).filter(Boolean);
+    const learned=groupCards.length;
+    const groupDue=groupCards.filter(c=>c.due<=Date.now()).length;
+    const unlearned=words.length-learned;
+    const isMine=roundGroup===t.title;
+    const inner=round&&isMine?reviewProgress(round)+button('继续本轮','review','primary')
+      :unlearned>0?button(`学习本组 · ${unlearned} 新词`,'toeic-study:'+encodeURIComponent(t.title),'primary')
+      :groupDue>0?button(`复习本组 · ${groupDue} 张`,'toeic-review:'+encodeURIComponent(t.title),'primary')
+      :'<p class="muted">本组已学完，暂无待复习。</p>';
+    const info=`已学 ${learned} / ${words.length}${groupDue?` · 待复习 ${groupDue} 张`:''}`;
+    return `<details class="vocab-topic"><summary><span>${escape(t.title)} · ${words.length} 词</span></summary>${studyPanel(groupDue,info,inner,round&&isMine?round:null)}</details>`;
   }).join('');
-  const mine=userCards.slice().reverse().map(c=>`<details class="vocab-row"><summary>${cardName(c)} <small>${dueLabel(c.due)}</small></summary>
-    ${c.kind==='word'?`<p>${escape(c.meaning)}</p>${byId.has(c.source)?'<p class="muted">'+sourceTitle(byId.get(c.source))+'</p>':''}${button('编辑','edit:'+c.id)}`:''}${button('移除','remove:'+c.id)}</details>`).join('');
-  return `<section class="setup"><div class="heading"><h2>词汇本</h2></div>
-    <section class="panel"><b class="metric">${due.length}</b> 张待复习
-    <div>${state.wordReview?reviewProgress(state.wordReview)+button('继续本轮','review','primary'):due.length?button('开始复习','review','primary'):cards().length?dueLabel(next):'还没有词条'}</div></section>
+
+  const top=studyPanel(due.length,
+    round?`学习中：${escape(roundGroup||'我的收藏')} · 已答 ${round.index}/${round.queue.length} 张`
+         :last?`上次学习：${escape(last.group)}`
+         :catalog.words.length?'选择一个分组开始学习':'从题目解析中收藏词条，或从题库学词',
+    round?reviewProgress(round)+button('继续本轮','review','primary')
+         :mineDue?button('学习收藏 · '+mineDue+' 张待复习','review','primary')
+         :cards().length?'<p class="muted">暂无到期的复习卡片。</p>':'还没有词条',
+    null);
+
+  return `<section class="setup">${top}
     <div class="vocab-tabs">${button('核心词汇 · 615','vocab-tab:core','tab'+(vocabTab==='core'?' active':''))}${button(`我的收藏 · ${userCards.length}`,'vocab-tab:mine','tab'+(vocabTab==='mine'?' active':''))}</div>
-    ${vocabTab==='mine'?`${due.length?`<div class="vocab-tools">${button('学习收藏 · '+due.length+' 张待复习','review','primary')}</div>`:''}${mine}`:`${catalog.words.length?topicGroups:'<p>题库加载中…</p>'}`}</section>`;
+    ${vocabTab==='mine'?mine:(catalog.words.length?topicGroups:'<p>题库加载中…</p>')}</section>`;
 }
 function wordPrompt(card){
   if(reviewPrompt?.id===card.id)return reviewPrompt;
@@ -506,8 +535,10 @@ async function startReview(){
   const learner=cloud.name;
   if(page!=='vocab' || cloud.name!==learner)return;
   reviewRound=state.wordReview;
+  if(reviewRound&&!reviewRound.group)reviewRound.group='我的收藏';
   if(!reviewRound){
     reviewRound={queue:dueCards(cards()).slice(0,5).map(c=>({id:c.id})),index:0};
+    reviewRound.group='我的收藏';
     if(reviewRound.queue.length){state.wordReview=reviewRound;save();}
   }
   nextCard();
@@ -674,6 +705,19 @@ document.addEventListener('click',e=>{
     }
 
     case 'vocab-tab':vocabTab=value;render();break;
+    case 'toeic-review':{
+      const topic=decodeURIComponent(value);
+      const terms=new Set((toeic600?.words||[]).filter(x=>x.topic===topic).map(x=>normalizeTerm(x.term)));
+      const queue=cards().filter(c=>c.src==='toeic600'&&terms.has(normalizeTerm(c.term))&&c.due<=Date.now())
+        .sort((a,b)=>a.due-b.due).map(c=>({id:c.id}));
+      if(!queue.length){render();break;}
+      reviewRound={queue,index:0};
+      reviewRound.group=topic;
+      state.wordReview=reviewRound;
+      save();
+      navigate('review');
+      break;
+    }
     case 'toeic-study':{
       const topic=decodeURIComponent(value);
       const words=(toeic600?.words||[]).filter(x=>x.topic===topic);
@@ -686,7 +730,9 @@ document.addEventListener('click',e=>{
       save();
       const ids=cards().filter(c=>c.src==='toeic600'&&words.some(w=>normalizeTerm(w.term)===normalizeTerm(c.term))).map(c=>c.id);
       reviewRound={queue:ids.map(id=>({id})),index:0};
+      reviewRound.group=t.title;
       state.wordReview=reviewRound;
+      state.vocabLast={group:t.title,at:Date.now()};
       save();
       navigate('review');
       break;
