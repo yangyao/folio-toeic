@@ -68,6 +68,11 @@ for file in sorted((root / "references/toeic-trainer/data/sets").glob("*.json"))
             questions.append(dict(id=q["id"],set=unit["id"],p=q["part"],n=q["n"],g=group["id"],
                                   stem=q["stem"],opts={o["key"]:o["text"] for o in q["options"]},
                                   a=q["answer"],exp=q["explain"],imgs=[]))
+extra_file = root / "references" / "extra_explanations.json"
+extra = json.loads(extra_file.read_text()) if extra_file.is_file() else {}
+for q in questions:
+    if not q["exp"] and q["id"] in extra:
+        q["exp"] = extra[q["id"]]
 assert len({q["id"] for q in questions}) == len(questions)
 for q in questions:
     assert q["a"] in q["opts"]
