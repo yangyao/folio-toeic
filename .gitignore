@@ -5,7 +5,6 @@ node_modules
 wrangler.production.jsonc
 .wrangler
 .dev.vars*
-site/data/
 .DS_Store
 
 .venv/
