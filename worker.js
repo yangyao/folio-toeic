@@ -4,7 +4,12 @@ const reply = (status, data = {}) => Response.json(data, {
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== '/api/progress') return reply(404);
+    const { pathname } = new URL(request.url);
+    if (pathname !== '/api/progress' && request.cf?.country === 'CN') {
+      const url = new URL(request.url);
+      return Response.redirect(`http://hk.wwszxc.tax:33932${pathname}${url.search}`, 302);
+    }
+    if (pathname !== '/api/progress') return env.ASSETS.fetch(request);
     const secret = /^Bearer ([0-9a-f]{48})$/.exec(request.headers.get('Authorization') || '')?.[1];
     if (!secret) return reply(401);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
