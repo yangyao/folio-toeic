@@ -31,7 +31,7 @@
   html:has(.exam-actions) { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
 
-.journal { margin-top: 20px; }
+.journal { margin: 20px 0; }
 .journal .heading > div { display:flex; align-items:center; gap:10px; }
 .journal .heading .primary { padding:8px 18px; border-radius:999px; }
 .journal .stamp { color: var(--ink); background: var(--lime); border-radius: 999px; font-size: 14px; padding: 8px 18px; font-weight: 700; }
