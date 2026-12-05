@@ -1,5 +1,6 @@
 references/
 site/data/bank.json
+site/data/version.txt
 .claude/
 .opencode/
 *.db*

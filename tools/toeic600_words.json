@@ -1,0 +1,4511 @@
+{
+ "topics": [
+  {
+   "id": "t01",
+   "title": "Salaries & Benefits"
+  },
+  {
+   "id": "t02",
+   "title": "Renting and Leasing"
+  },
+  {
+   "id": "t03",
+   "title": "Quality Control"
+  },
+  {
+   "id": "t04",
+   "title": "Health"
+  },
+  {
+   "id": "t05",
+   "title": "Office Technology"
+  },
+  {
+   "id": "t06",
+   "title": "Hiring and Training"
+  },
+  {
+   "id": "t07",
+   "title": "Ordering Supplies"
+  },
+  {
+   "id": "t08",
+   "title": "Marketing"
+  },
+  {
+   "id": "t09",
+   "title": "Taxes"
+  },
+  {
+   "id": "t10",
+   "title": "Museums"
+  },
+  {
+   "id": "t11",
+   "title": "Car Rentals"
+  },
+  {
+   "id": "t12",
+   "title": "Eating Out"
+  },
+  {
+   "id": "t13",
+   "title": "Apply and Interviewing"
+  },
+  {
+   "id": "t14",
+   "title": "Property & Departments"
+  },
+  {
+   "id": "t15",
+   "title": "Office Procedures"
+  },
+  {
+   "id": "t16",
+   "title": "Movies"
+  },
+  {
+   "id": "t17",
+   "title": "Cooking As A Career"
+  },
+  {
+   "id": "t18",
+   "title": "Computers and the Internet"
+  },
+  {
+   "id": "t19",
+   "title": "Conference"
+  },
+  {
+   "id": "t20",
+   "title": "Warranties"
+  },
+  {
+   "id": "t21",
+   "title": "Product Development"
+  },
+  {
+   "id": "t22",
+   "title": "Dentist's Office"
+  },
+  {
+   "id": "t23",
+   "title": "Board Meeting & Committees"
+  },
+  {
+   "id": "t24",
+   "title": "Media"
+  },
+  {
+   "id": "t25",
+   "title": "Hospitals"
+  },
+  {
+   "id": "t26",
+   "title": "Accounting"
+  },
+  {
+   "id": "t27",
+   "title": "Correspondence"
+  },
+  {
+   "id": "t28",
+   "title": "Ordering Lunch"
+  },
+  {
+   "id": "t29",
+   "title": "Airlines"
+  },
+  {
+   "id": "t30",
+   "title": "Shipping"
+  },
+  {
+   "id": "t31",
+   "title": "Theater"
+  },
+  {
+   "id": "t32",
+   "title": "Doctor's Office"
+  },
+  {
+   "id": "t33",
+   "title": "Events"
+  },
+  {
+   "id": "t34",
+   "title": "Job Ads & Recruitment"
+  },
+  {
+   "id": "t35",
+   "title": "General Travel"
+  },
+  {
+   "id": "t36",
+   "title": "Shopping"
+  },
+  {
+   "id": "t37",
+   "title": "Invoice"
+  },
+  {
+   "id": "t38",
+   "title": "Music"
+  },
+  {
+   "id": "t39",
+   "title": "Trains"
+  },
+  {
+   "id": "t40",
+   "title": "Electronics"
+  },
+  {
+   "id": "t41",
+   "title": "Hotels"
+  },
+  {
+   "id": "t42",
+   "title": "Banking"
+  },
+  {
+   "id": "t43",
+   "title": "Investment"
+  },
+  {
+   "id": "t44",
+   "title": "Contracts"
+  },
+  {
+   "id": "t45",
+   "title": "Financial Statements"
+  },
+  {
+   "id": "t46",
+   "title": "Selecting A Restaurant"
+  },
+  {
+   "id": "t47",
+   "title": "Inventory"
+  },
+  {
+   "id": "t48",
+   "title": "Pharmacy"
+  },
+  {
+   "id": "t49",
+   "title": "Business Planning"
+  },
+  {
+   "id": "t50",
+   "title": "Promotions, Pensions & Award"
+  }
+ ],
+ "words": [
+  {
+   "id": "w001",
+   "term": "basis",
+   "type": "n.",
+   "ipa": "/'beisis/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w002",
+   "term": "benefit",
+   "type": "n.",
+   "ipa": "/'benifit/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w003",
+   "term": "compensate",
+   "type": "v.",
+   "ipa": "/'kɔmpenseit/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w004",
+   "term": "delicately",
+   "type": "adv.",
+   "ipa": "/ˈdelɪkət/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w005",
+   "term": "eligible",
+   "type": "adj.",
+   "ipa": "/ˈɛlɪdʒɪb(ə)l/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w006",
+   "term": "flexibly",
+   "type": "adv.",
+   "ipa": "/ˈfleksəbl/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w007",
+   "term": "negotiate",
+   "type": "v.",
+   "ipa": "/ni'gouʃieit/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w008",
+   "term": "retire",
+   "type": "v.",
+   "ipa": "/ri'taiə/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w009",
+   "term": "vested",
+   "type": "adj.",
+   "ipa": "/'vestid/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w010",
+   "term": "wage",
+   "type": "n.",
+   "ipa": "/weidʤ/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w011",
+   "term": "be aware of",
+   "type": "v.",
+   "ipa": "/bi: ə'weə əv/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w012",
+   "term": "raise",
+   "type": "v.",
+   "ipa": "/reiz/",
+   "topic": "Salaries & Benefits"
+  },
+  {
+   "id": "w013",
+   "term": "apprehensive",
+   "type": "adj.",
+   "ipa": "/,æpri'hensiv/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w014",
+   "term": "circumstance",
+   "type": "n.",
+   "ipa": "/'sə:kəmstəns/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w015",
+   "term": "condition",
+   "type": "n.",
+   "ipa": "/kənˈdɪʃən/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w016",
+   "term": "due to",
+   "type": "perp.",
+   "ipa": "/djuː tuː/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w017",
+   "term": "fluctuate",
+   "type": "v.",
+   "ipa": "/´flʌktʃu¸eit/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w018",
+   "term": "get out of",
+   "type": "v.",
+   "ipa": "/ɡɛt aʊt ɒv/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w019",
+   "term": "indicator",
+   "type": "n.",
+   "ipa": "/'indikeitə/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w020",
+   "term": "lease",
+   "type": "n,v.",
+   "ipa": "/li:s/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w021",
+   "term": "lock into",
+   "type": "v.",
+   "ipa": "/lɒk ˈɪntʊ/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w022",
+   "term": "occupy",
+   "type": "v.",
+   "ipa": "/'ɔkjupai/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w023",
+   "term": "option",
+   "type": "n.",
+   "ipa": "/'ɔpʃn/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w024",
+   "term": "subject to",
+   "type": "adj.",
+   "ipa": "/ˈsʌbdʒɛkt tuː/",
+   "topic": "Renting and Leasing"
+  },
+  {
+   "id": "w025",
+   "term": "brand",
+   "type": "n.",
+   "ipa": "/brænd/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w026",
+   "term": "conform",
+   "type": "v.",
+   "ipa": "/kən'fɔ:m/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w027",
+   "term": "defect",
+   "type": "n.",
+   "ipa": "/di'fekt/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w028",
+   "term": "enhance",
+   "type": "v.",
+   "ipa": "/in'hɑ:ns/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w029",
+   "term": "garment",
+   "type": "n.",
+   "ipa": "/'gɑ:mənt/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w030",
+   "term": "inspect",
+   "type": "v.",
+   "ipa": "/in'spekt/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w031",
+   "term": "perceptive",
+   "type": "adj.",
+   "ipa": "/pə'septiv/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w032",
+   "term": "repel",
+   "type": "v.",
+   "ipa": "/ri'pel/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w033",
+   "term": "take back",
+   "type": "v.",
+   "ipa": "/teɪk bæk/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w034",
+   "term": "throw out",
+   "type": "v.",
+   "ipa": "/θrəʊ aʊt/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w035",
+   "term": "uniformly",
+   "type": "adv.",
+   "ipa": "/ˈjuːnɪfɔːmli/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w036",
+   "term": "wrinkle",
+   "type": "n.",
+   "ipa": "/'riɳkl/",
+   "topic": "Quality Control"
+  },
+  {
+   "id": "w037",
+   "term": "health",
+   "type": "n.",
+   "ipa": "/hɛlθ/",
+   "topic": "Health"
+  },
+  {
+   "id": "w038",
+   "term": "allow",
+   "type": "v.",
+   "ipa": "/ə'lau/",
+   "topic": "Health"
+  },
+  {
+   "id": "w039",
+   "term": "alternative",
+   "type": "adj.",
+   "ipa": "/ɔ:l'tə:nətiv/",
+   "topic": "Health"
+  },
+  {
+   "id": "w040",
+   "term": "aspect",
+   "type": "n.",
+   "ipa": "/ˈæspekt/",
+   "topic": "Health"
+  },
+  {
+   "id": "w041",
+   "term": "concern",
+   "type": "n.",
+   "ipa": "/kənˈsɜːn/",
+   "topic": "Health"
+  },
+  {
+   "id": "w042",
+   "term": "emphasize",
+   "type": "v.",
+   "ipa": "/ˈɛmfəˌsaɪz/",
+   "topic": "Health"
+  },
+  {
+   "id": "w043",
+   "term": "incur",
+   "type": "v.",
+   "ipa": "/in'kə:/",
+   "topic": "Health"
+  },
+  {
+   "id": "w044",
+   "term": "personnel",
+   "type": "n.",
+   "ipa": "/,pə:sə'nel/",
+   "topic": "Health"
+  },
+  {
+   "id": "w045",
+   "term": "policy",
+   "type": "n.",
+   "ipa": "/'pɔlisi/",
+   "topic": "Health"
+  },
+  {
+   "id": "w046",
+   "term": "portion",
+   "type": "n.",
+   "ipa": "/'pɔ:ʃn/",
+   "topic": "Health"
+  },
+  {
+   "id": "w047",
+   "term": "regardless",
+   "type": "adv.",
+   "ipa": "/ri'gɑ:dlis/",
+   "topic": "Health"
+  },
+  {
+   "id": "w048",
+   "term": "salary",
+   "type": "n.",
+   "ipa": "/ˈsæləri/",
+   "topic": "Health"
+  },
+  {
+   "id": "w049",
+   "term": "suit",
+   "type": "v.",
+   "ipa": "/sju:t/",
+   "topic": "Health"
+  },
+  {
+   "id": "w050",
+   "term": "affordable",
+   "type": "adj.",
+   "ipa": "/əˈfɔːdəbəl/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w051",
+   "term": "as needed",
+   "type": "adv.",
+   "ipa": "/az niːdɪd/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w052",
+   "term": "be in charge of",
+   "type": "v.",
+   "ipa": "/bi: ɪn tʃɑːdʒ əv/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w053",
+   "term": "capacity",
+   "type": "n.",
+   "ipa": "/kə'pæsiti/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w054",
+   "term": "durable",
+   "type": "adj.",
+   "ipa": "/ˈdjʊərəbl/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w055",
+   "term": "initiative",
+   "type": "n.",
+   "ipa": "/i'niʃiətiv/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w056",
+   "term": "physically",
+   "type": "adv.",
+   "ipa": "/ˈfɪzɪkli /",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w057",
+   "term": "provider",
+   "type": "n.",
+   "ipa": "/prəˈvaɪdə(r)/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w058",
+   "term": "recur",
+   "type": "v.",
+   "ipa": "/ri'kə:/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w059",
+   "term": "reduction",
+   "type": "n.",
+   "ipa": "/ri'dʌkʃn/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w060",
+   "term": "stay on top of",
+   "type": "v.",
+   "ipa": "/steɪ ɒn tɒp əv/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w061",
+   "term": "stock",
+   "type": "v.",
+   "ipa": "/stɒk/",
+   "topic": "Office Technology"
+  },
+  {
+   "id": "w062",
+   "term": "conduct",
+   "type": "v.",
+   "ipa": "/'kɔndəkt/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w063",
+   "term": "generate",
+   "type": "v.",
+   "ipa": "/'dʤenəreit/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w064",
+   "term": "hire",
+   "type": "v.",
+   "ipa": "/'haiə/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w065",
+   "term": "keep up with",
+   "type": "v.",
+   "ipa": "/kiːp ʌp wɪð/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w066",
+   "term": "look up to",
+   "type": "v.",
+   "ipa": "/lʊk ʌp tuː/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w067",
+   "term": "mentor",
+   "type": "n.",
+   "ipa": "/'mentɔ:/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w068",
+   "term": "on track",
+   "type": "n.",
+   "ipa": "/ɒn trak/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w069",
+   "term": "reject",
+   "type": "n.",
+   "ipa": "/'ri:dʤekt/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w070",
+   "term": "set up",
+   "type": "v.",
+   "ipa": "/'setʌp/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w071",
+   "term": "success",
+   "type": "n.",
+   "ipa": "/sək'ses/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w072",
+   "term": "training",
+   "type": "n.",
+   "ipa": "/'treiniɳ/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w073",
+   "term": "update",
+   "type": "v.",
+   "ipa": "/'ʌpdeit/",
+   "topic": "Hiring and Training"
+  },
+  {
+   "id": "w074",
+   "term": "diversify",
+   "type": "v.",
+   "ipa": "/dai'və:sifai/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w075",
+   "term": "enterprise",
+   "type": "n.",
+   "ipa": "/'entəpraiz/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w076",
+   "term": "essentially",
+   "type": "adv.",
+   "ipa": "/ɪˈsenʃəli/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w077",
+   "term": "everyday",
+   "type": "adj.",
+   "ipa": "/'evridei/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w078",
+   "term": "function",
+   "type": "n.",
+   "ipa": "/fʌŋkʃn/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w079",
+   "term": "maintain",
+   "type": "v.",
+   "ipa": "/men'tein/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w080",
+   "term": "obtain",
+   "type": "v.",
+   "ipa": "/əb'tein/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w081",
+   "term": "prerequisite",
+   "type": "adj.",
+   "ipa": "/'pri:'rekwizit/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w082",
+   "term": "quality",
+   "type": "n.",
+   "ipa": "/'kwɔliti/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w083",
+   "term": "smooth",
+   "type": "adj.",
+   "ipa": "/smu:ð/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w084",
+   "term": "source",
+   "type": "n.",
+   "ipa": "/sɔ:s/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w085",
+   "term": "stationery",
+   "type": "n.",
+   "ipa": "/'steiʃnəri/",
+   "topic": "Ordering Supplies"
+  },
+  {
+   "id": "w086",
+   "term": "marketing",
+   "type": "n.",
+   "ipa": "/ˈmɑːkɪtɪŋ/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w087",
+   "term": "attract",
+   "type": "v.",
+   "ipa": "/ə'trækt/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w088",
+   "term": "compare",
+   "type": "v.",
+   "ipa": "/kəm'peə/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w089",
+   "term": "competition",
+   "type": "n.",
+   "ipa": "/,kɔmpi'tiʃn/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w090",
+   "term": "consume",
+   "type": "v.",
+   "ipa": "/kən'sju:m/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w091",
+   "term": "convince",
+   "type": "v.",
+   "ipa": "/kən'vins/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w092",
+   "term": "currently",
+   "type": "adv.",
+   "ipa": "/ˈkʌrəntli/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w093",
+   "term": "fad",
+   "type": "n.",
+   "ipa": "/fæd/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w094",
+   "term": "inspiration",
+   "type": "n.",
+   "ipa": "/,inspə'reiʃn/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w095",
+   "term": "market",
+   "type": "n.",
+   "ipa": "/'mɑ:kit/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w096",
+   "term": "persuasion",
+   "type": "n.",
+   "ipa": "/pə'sweiʤn/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w097",
+   "term": "productive",
+   "type": "adj.",
+   "ipa": "/prəˈdʌktɪv/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w098",
+   "term": "satisfaction",
+   "type": "n.",
+   "ipa": "/,sætis'fækʃn/",
+   "topic": "Marketing"
+  },
+  {
+   "id": "w099",
+   "term": "calculation",
+   "type": "n.",
+   "ipa": "/,kælkju'leiʃn/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w100",
+   "term": "deadline",
+   "type": "n.",
+   "ipa": "/ˈdedlaɪn/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w101",
+   "term": "file",
+   "type": "v.",
+   "ipa": "/fail/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w102",
+   "term": "fill out",
+   "type": "v.",
+   "ipa": "/A/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w103",
+   "term": "give up",
+   "type": "v.",
+   "ipa": "",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w104",
+   "term": "joint",
+   "type": "adj.",
+   "ipa": "/dʒɔint/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w105",
+   "term": "owe",
+   "type": "v.",
+   "ipa": "/ou/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w106",
+   "term": "penalty",
+   "type": "n.",
+   "ipa": "/'penlti/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w107",
+   "term": "preparation",
+   "type": "n.",
+   "ipa": "/,prepə'reiʃn/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w108",
+   "term": "refund",
+   "type": "n, v.",
+   "ipa": "/ri:'fʌnd/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w109",
+   "term": "spouse",
+   "type": "n.",
+   "ipa": "/spauz/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w110",
+   "term": "withhold",
+   "type": "v.",
+   "ipa": "/wi 'hould/",
+   "topic": "Taxes"
+  },
+  {
+   "id": "w111",
+   "term": "museum",
+   "type": "n.",
+   "ipa": "/mju:'ziːəm/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w112",
+   "term": "acquire",
+   "type": "v.",
+   "ipa": "/ə'kwaiə/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w113",
+   "term": "admire",
+   "type": "v.",
+   "ipa": "/ədˈmaɪə(r)/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w114",
+   "term": "collection",
+   "type": "n.",
+   "ipa": "/kəˈlekʃn/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w115",
+   "term": "criticism",
+   "type": "n.",
+   "ipa": "/'kritisizm/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w116",
+   "term": "express",
+   "type": "v.",
+   "ipa": "/iks'pres/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w117",
+   "term": "fashion",
+   "type": "adj.",
+   "ipa": "/ˈfæʃn/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w118",
+   "term": "leisure",
+   "type": "n.",
+   "ipa": "/ˈliːʒər/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w119",
+   "term": "respond",
+   "type": "v.",
+   "ipa": "/rɪˈspɒnd/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w120",
+   "term": "schedule",
+   "type": "n.",
+   "ipa": "/ˈskedʒuːl/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w121",
+   "term": "significant",
+   "type": "adj.",
+   "ipa": "/sig'nifikənt/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w122",
+   "term": "specialize",
+   "type": "v.",
+   "ipa": "/ˈspɛʃəˌlaɪz/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w123",
+   "term": "spectrum",
+   "type": "n.",
+   "ipa": "/'spektrəm/",
+   "topic": "Museums"
+  },
+  {
+   "id": "w124",
+   "term": "busy",
+   "type": "adj.",
+   "ipa": "/ˈbɪzi/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w125",
+   "term": "coincide",
+   "type": "v.",
+   "ipa": "/,kouin'said/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w126",
+   "term": "confusion",
+   "type": "n.",
+   "ipa": "/kən'fju:ʤn/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w127",
+   "term": "contact",
+   "type": "v.",
+   "ipa": "/ˈkɒntækt/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w128",
+   "term": "disappoint",
+   "type": "v.",
+   "ipa": "/,disə'pɔint/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w129",
+   "term": "intend",
+   "type": "v.",
+   "ipa": "/in'tend/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w130",
+   "term": "license",
+   "type": "n.",
+   "ipa": "/'laisəns/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w131",
+   "term": "nervously",
+   "type": "adj.",
+   "ipa": "/ˈnɜːvəsli/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w132",
+   "term": "optional",
+   "type": "adj.",
+   "ipa": "/ˈɒpʃ(ə)n(ə)l/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w133",
+   "term": "tempt",
+   "type": "v.",
+   "ipa": "/tempt/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w134",
+   "term": "thrill",
+   "type": "n.",
+   "ipa": "/θril/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w135",
+   "term": "tier",
+   "type": "n.",
+   "ipa": "/'taiə/",
+   "topic": "Car Rentals"
+  },
+  {
+   "id": "w136",
+   "term": "basis",
+   "type": "n.",
+   "ipa": "/ˈbeɪsɪs/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w137",
+   "term": "complete",
+   "type": "v.",
+   "ipa": "/kəmˈpliːt/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w138",
+   "term": "excite",
+   "type": "v.",
+   "ipa": "/ik'sait/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w139",
+   "term": "flavor",
+   "type": "n.",
+   "ipa": "/ˈfleɪvər/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w140",
+   "term": "forget",
+   "type": "v.",
+   "ipa": "/fərˈɡet/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w141",
+   "term": "ingredient",
+   "type": "n.",
+   "ipa": "/in'gri:djənt/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w142",
+   "term": "judge",
+   "type": "v.",
+   "ipa": "/dʒʌdʒ/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w143",
+   "term": "mix-up",
+   "type": "n.",
+   "ipa": "/'miks'ʌp/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w144",
+   "term": "patron",
+   "type": "n.",
+   "ipa": "/'peitrən/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w145",
+   "term": "predict",
+   "type": "v.",
+   "ipa": "/prɪˈdɪkt/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w146",
+   "term": "randomly",
+   "type": "adv.",
+   "ipa": "/['rændəmli]/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w147",
+   "term": "remind",
+   "type": "v.",
+   "ipa": "/rɪˈmaɪnd/",
+   "topic": "Eating Out"
+  },
+  {
+   "id": "w148",
+   "term": "ability",
+   "type": "n.",
+   "ipa": "/ə'biliti/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w149",
+   "term": "apply",
+   "type": "v.",
+   "ipa": "/ə'plai/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w150",
+   "term": "background",
+   "type": "n.",
+   "ipa": "/'bækgraund/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w151",
+   "term": "be ready for",
+   "type": "v.",
+   "ipa": "",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w152",
+   "term": "call in",
+   "type": "v.",
+   "ipa": "/A/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w153",
+   "term": "confidence",
+   "type": "n.",
+   "ipa": "/'kɔnfidəns/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w154",
+   "term": "constantly",
+   "type": "adj.",
+   "ipa": "/'kɔnstəntli/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w155",
+   "term": "expert",
+   "type": "n.",
+   "ipa": "/'ekspə:t/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w156",
+   "term": "follow up",
+   "type": "v, n.",
+   "ipa": "",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w157",
+   "term": "hesitant",
+   "type": "adj.",
+   "ipa": "/'hezitənt/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w158",
+   "term": "present",
+   "type": "v.",
+   "ipa": "/pri'zent/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w159",
+   "term": "weakly",
+   "type": "adv.",
+   "ipa": "/'wi:kli/",
+   "topic": "Apply and Interviewing"
+  },
+  {
+   "id": "w160",
+   "term": "adjacent",
+   "type": "adj.",
+   "ipa": "/ə'dʤeizənt/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w161",
+   "term": "collaboration",
+   "type": "n.",
+   "ipa": "/kə,læbə'reiʃn/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w162",
+   "term": "concentrate",
+   "type": "v.",
+   "ipa": "/'kɔnsentreit/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w163",
+   "term": "conducive",
+   "type": "adj.",
+   "ipa": "/kənˈdjuːsɪv/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w164",
+   "term": "disruption",
+   "type": "n.",
+   "ipa": "/dis'rʌpʃn/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w165",
+   "term": "hamper",
+   "type": "v.",
+   "ipa": "/'hæmpə/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w166",
+   "term": "inconsiderately",
+   "type": "adv.",
+   "ipa": "/ˌɪnkənˈsɪdərətli/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w167",
+   "term": "lobby",
+   "type": "n.",
+   "ipa": "/'lɔbi/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w168",
+   "term": "move up",
+   "type": "v.",
+   "ipa": "/muːv ʌp /",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w169",
+   "term": "open to",
+   "type": "adj.",
+   "ipa": "/ˈəʊpən tə /",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w170",
+   "term": "opt",
+   "type": "v.",
+   "ipa": "/ɔpt/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w171",
+   "term": "scrutiny",
+   "type": "n.",
+   "ipa": "/'skru:tini/",
+   "topic": "Property & Departments"
+  },
+  {
+   "id": "w172",
+   "term": "appreciation",
+   "type": "n.",
+   "ipa": "/ə,pri:ʃi'eiʃn/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w173",
+   "term": "be made of",
+   "type": "v.",
+   "ipa": "/bi: meɪd əv/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w174",
+   "term": "bring in",
+   "type": "",
+   "ipa": "/brɪŋ ɪn/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w175",
+   "term": "casually",
+   "type": "adv.",
+   "ipa": "/ˈkæʒuəli/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w176",
+   "term": "code",
+   "type": "n.",
+   "ipa": "/koud/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w177",
+   "term": "expose",
+   "type": "v.",
+   "ipa": "/iks'pouz/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w178",
+   "term": "glimpse",
+   "type": "n.",
+   "ipa": "/ɡlɪmps/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w179",
+   "term": "out of",
+   "type": "adj.",
+   "ipa": "/aʊt əv/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w180",
+   "term": "outdated",
+   "type": "adj.",
+   "ipa": "/aut'deitid/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w181",
+   "term": "practice",
+   "type": "v.",
+   "ipa": "/'præktis/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w182",
+   "term": "reinforce",
+   "type": "v.",
+   "ipa": "/,ri:in'fɔ:s/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w183",
+   "term": "verbally",
+   "type": "adv.",
+   "ipa": "/'və:bəli/",
+   "topic": "Office Procedures"
+  },
+  {
+   "id": "w184",
+   "term": "movie",
+   "type": "n.",
+   "ipa": "/'mu:vi/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w185",
+   "term": "attainment",
+   "type": "n.",
+   "ipa": "/ə'teinmənt/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w186",
+   "term": "combine",
+   "type": "v.",
+   "ipa": "/'kɔmbain/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w187",
+   "term": "continue",
+   "type": "v.",
+   "ipa": "/kənˈtɪnjuː/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w188",
+   "term": "description",
+   "type": "n.",
+   "ipa": "/dis'kripʃn/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w189",
+   "term": "disperse",
+   "type": "v.",
+   "ipa": "/dis'pə:s/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w190",
+   "term": "entertainment",
+   "type": "n.",
+   "ipa": "/,entə'teinmənt/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w191",
+   "term": "influence",
+   "type": "v.",
+   "ipa": "/ˈɪnfluəns/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w192",
+   "term": "range",
+   "type": "n.",
+   "ipa": "/reɪndʒ/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w193",
+   "term": "release",
+   "type": "v.",
+   "ipa": "/rɪˈliːs/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w194",
+   "term": "representation",
+   "type": "n.",
+   "ipa": "/,reprizen'teiʃn/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w195",
+   "term": "separately",
+   "type": "adv.",
+   "ipa": "/'seprətli/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w196",
+   "term": "successive",
+   "type": "adj.",
+   "ipa": "/sək'sesiv/",
+   "topic": "Movies"
+  },
+  {
+   "id": "w197",
+   "term": "accustom to",
+   "type": "v.",
+   "ipa": "/əˈkʌstəm tu:/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w198",
+   "term": "apprentice",
+   "type": "n.",
+   "ipa": "/ə'prentis/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w199",
+   "term": "culinary",
+   "type": "adj.",
+   "ipa": "/'kʌlinəri/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w200",
+   "term": "demand",
+   "type": "n.",
+   "ipa": "/dɪˈmɑːnd/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w201",
+   "term": "incorporate",
+   "type": "v.",
+   "ipa": "/in'kɔ:pərit/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w202",
+   "term": "influx",
+   "type": "n.",
+   "ipa": "/'inflʌks/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w203",
+   "term": "method",
+   "type": "n.",
+   "ipa": "/ˈmeθəd/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w204",
+   "term": "outlet",
+   "type": "n.",
+   "ipa": "/'autlet/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w205",
+   "term": "profession",
+   "type": "n.",
+   "ipa": "/prəˈfeʃən/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w206",
+   "term": "relinquish",
+   "type": "v.",
+   "ipa": "/ri'liɳkwiʃ/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w207",
+   "term": "theme",
+   "type": "n.",
+   "ipa": "/θi:m/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w208",
+   "term": "draw",
+   "type": "v.",
+   "ipa": "/drɔ:/",
+   "topic": "Cooking As A Career"
+  },
+  {
+   "id": "w209",
+   "term": "access",
+   "type": "n.",
+   "ipa": "/ˈækses/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w210",
+   "term": "allocate",
+   "type": "v.",
+   "ipa": "/ˈæləkeɪt/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w211",
+   "term": "compatible",
+   "type": "adj.",
+   "ipa": "/kəm'pætəbl/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w212",
+   "term": "delete",
+   "type": "v.",
+   "ipa": "/di'li:t/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w213",
+   "term": "display",
+   "type": "v.",
+   "ipa": "/dis'plei/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w214",
+   "term": "duplicate",
+   "type": "v.",
+   "ipa": "/'dju:plikit/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w215",
+   "term": "failure",
+   "type": "n.",
+   "ipa": "/'feiljə/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w216",
+   "term": "figure out",
+   "type": "v.",
+   "ipa": "/ˈfɪɡə/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w217",
+   "term": "ignore",
+   "type": "v.",
+   "ipa": "/ig'nɔ:/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w218",
+   "term": "search",
+   "type": "n.",
+   "ipa": "/sə:tʃ/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w219",
+   "term": "shut down",
+   "type": "v.",
+   "ipa": "/ʃʌt/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w220",
+   "term": "warning",
+   "type": "n.",
+   "ipa": "/'wɔ:niɳ/",
+   "topic": "Computers and the Internet"
+  },
+  {
+   "id": "w221",
+   "term": "conference",
+   "type": "n.",
+   "ipa": "/ˈkɒnf(ə)r(ə)n/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w222",
+   "term": "accommodate",
+   "type": "v.",
+   "ipa": "/ə'kɔmədeit/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w223",
+   "term": "arrangement",
+   "type": "n.",
+   "ipa": "/ə'reindʤmənt/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w224",
+   "term": "association",
+   "type": "n.",
+   "ipa": "/ə,sousi'eiʃn/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w225",
+   "term": "attend",
+   "type": "v.",
+   "ipa": "/ə'tend/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w226",
+   "term": "get in touch",
+   "type": "v.",
+   "ipa": "/ɡɛt ɪn tʌtʃ/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w227",
+   "term": "hold",
+   "type": "v.",
+   "ipa": "/hould/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w228",
+   "term": "location",
+   "type": "n.",
+   "ipa": "/lou'keiʃn/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w229",
+   "term": "overcrowded",
+   "type": "adj.",
+   "ipa": "/əʊvəˈkraʊdɪd/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w230",
+   "term": "register",
+   "type": "v.",
+   "ipa": "/'redʤistə/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w231",
+   "term": "select",
+   "type": "v.",
+   "ipa": "/si'lekt/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w232",
+   "term": "session",
+   "type": "n.",
+   "ipa": "/'seʃn/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w233",
+   "term": "take part in",
+   "type": "v.",
+   "ipa": "/teɪk pɑːt ɪn/",
+   "topic": "Conference"
+  },
+  {
+   "id": "w234",
+   "term": "characteristic",
+   "type": "n.",
+   "ipa": "/,kæriktə'ristik/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w235",
+   "term": "consequence",
+   "type": "n.",
+   "ipa": "/'kɔnsikwəns/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w236",
+   "term": "consider",
+   "type": "v.",
+   "ipa": "/kən'sidə/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w237",
+   "term": "cover",
+   "type": "v.",
+   "ipa": "/'kʌvə/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w238",
+   "term": "expiration",
+   "type": "n.",
+   "ipa": "/,ekspaiə'reiʃn/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w239",
+   "term": "frequently",
+   "type": "adv.",
+   "ipa": "/ˈfriːkwəntli/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w240",
+   "term": "imply",
+   "type": "v.",
+   "ipa": "/im'plai/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w241",
+   "term": "promise",
+   "type": "v.",
+   "ipa": "/ˈprɒmɪs/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w242",
+   "term": "protect",
+   "type": "v.",
+   "ipa": "/prəˈtekt/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w243",
+   "term": "reputation",
+   "type": "n.",
+   "ipa": "/,repju:'teiʃn/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w244",
+   "term": "require",
+   "type": "v.",
+   "ipa": "/ri'kwaiə/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w245",
+   "term": "variety",
+   "type": "n.",
+   "ipa": "/və'raiəti/",
+   "topic": "Warranties"
+  },
+  {
+   "id": "w246",
+   "term": "anxious",
+   "type": "adj.",
+   "ipa": "/'æɳkʃəs/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w247",
+   "term": "ascertain",
+   "type": "v.",
+   "ipa": "/,æsə'tein/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w248",
+   "term": "assume",
+   "type": "v.",
+   "ipa": "/ə'sju:m/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w249",
+   "term": "examine",
+   "type": "v.",
+   "ipa": "/ig'zæmin/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w250",
+   "term": "decade",
+   "type": "n.",
+   "ipa": "/ˈdekeɪd/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w251",
+   "term": "experiment",
+   "type": "n.",
+   "ipa": "/ɪkˈsperɪmənt/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w252",
+   "term": "logical",
+   "type": "adj.",
+   "ipa": "/ˈlɒdʒɪk(ə)l/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w253",
+   "term": "research",
+   "type": "v.",
+   "ipa": "/ri'sə:tʃ/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w254",
+   "term": "responsibility",
+   "type": "n.",
+   "ipa": "/ris,pɔnsə'biliti/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w255",
+   "term": "solve",
+   "type": "v.",
+   "ipa": "/sɔlv/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w256",
+   "term": "supervisor",
+   "type": "n.",
+   "ipa": "/'sju:pəvaizə/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w257",
+   "term": "systematically",
+   "type": "adv.",
+   "ipa": "/ˌsɪstəˈmætɪkli/",
+   "topic": "Product Development"
+  },
+  {
+   "id": "w258",
+   "term": "aware",
+   "type": "adj.",
+   "ipa": "/ə'weə/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w259",
+   "term": "catch up",
+   "type": "v.",
+   "ipa": "/katʃ ʌp/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w260",
+   "term": "distraction",
+   "type": "n.",
+   "ipa": "/dis'trækʃn/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w261",
+   "term": "encouragement",
+   "type": "n.",
+   "ipa": "/in'kʌridʤmənt/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w262",
+   "term": "evident",
+   "type": "adj.",
+   "ipa": "/'evidənt/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w263",
+   "term": "habit",
+   "type": "n.",
+   "ipa": "/ˈhæbɪt/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w264",
+   "term": "illuminate",
+   "type": "v.",
+   "ipa": "/i'ju:mineit/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w265",
+   "term": "irritate",
+   "type": "v.",
+   "ipa": "/'iriteit/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w266",
+   "term": "overview",
+   "type": "n.",
+   "ipa": "/´ouvə¸vju:/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w267",
+   "term": "position",
+   "type": "n.",
+   "ipa": "/pəˈzɪʃn/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w268",
+   "term": "regularly",
+   "type": "adv.",
+   "ipa": "/ˈreɡjələli/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w269",
+   "term": "restore",
+   "type": "v.",
+   "ipa": "/ris´tɔ:/",
+   "topic": "Dentist's Office"
+  },
+  {
+   "id": "w270",
+   "term": "adhere to",
+   "type": "v.",
+   "ipa": "/ədˈhɪə(r) tə/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w271",
+   "term": "agenda",
+   "type": "n.",
+   "ipa": "/ə´dʒendə/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w272",
+   "term": "bring up",
+   "type": "phr. v.",
+   "ipa": "/brɪŋ ʌp/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w273",
+   "term": "conclude",
+   "type": "v.",
+   "ipa": "/kən'klu:d/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w274",
+   "term": "go ahead",
+   "type": "n.",
+   "ipa": "/ɡəʊ əˈhed /",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w275",
+   "term": "goal",
+   "type": "n.",
+   "ipa": "/goul/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w276",
+   "term": "lengthy",
+   "type": "adj.",
+   "ipa": "/'leɳθi/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w277",
+   "term": "matter",
+   "type": "n.",
+   "ipa": "/'mætə/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w278",
+   "term": "periodically",
+   "type": "adv.",
+   "ipa": "/ˌpɪəriˈɒdɪkli/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w279",
+   "term": "priority",
+   "type": "n.",
+   "ipa": "/praɪˈɒrəti/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w280",
+   "term": "progress",
+   "type": "n.",
+   "ipa": "/ˈprəʊɡrɛs/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w281",
+   "term": "waste",
+   "type": "v.",
+   "ipa": "/weɪst/",
+   "topic": "Board Meeting & Committees"
+  },
+  {
+   "id": "w282",
+   "term": "media",
+   "type": "n.",
+   "ipa": "/ˈmiːdɪə/",
+   "topic": "Media"
+  },
+  {
+   "id": "w283",
+   "term": "assignment",
+   "type": "n.",
+   "ipa": "/ə'sainmənt/",
+   "topic": "Media"
+  },
+  {
+   "id": "w284",
+   "term": "choose",
+   "type": "v.",
+   "ipa": "/tʃuːz/",
+   "topic": "Media"
+  },
+  {
+   "id": "w285",
+   "term": "constantly",
+   "type": "adj.",
+   "ipa": "/'kɔnstəntli/",
+   "topic": "Media"
+  },
+  {
+   "id": "w286",
+   "term": "constitute",
+   "type": "v.",
+   "ipa": "/'kɔnstitju:t/",
+   "topic": "Media"
+  },
+  {
+   "id": "w287",
+   "term": "decision",
+   "type": "n.",
+   "ipa": "/di'siʤn/",
+   "topic": "Media"
+  },
+  {
+   "id": "w288",
+   "term": "disseminate",
+   "type": "v.",
+   "ipa": "/di'semineit/",
+   "topic": "Media"
+  },
+  {
+   "id": "w289",
+   "term": "impact",
+   "type": "n.",
+   "ipa": "/ˈɪmpakt/",
+   "topic": "Media"
+  },
+  {
+   "id": "w290",
+   "term": "in-depth",
+   "type": "adj.",
+   "ipa": "/ɪn dɛpθ/",
+   "topic": "Media"
+  },
+  {
+   "id": "w291",
+   "term": "investigate",
+   "type": "v.",
+   "ipa": "/in'vestigeit/",
+   "topic": "Media"
+  },
+  {
+   "id": "w292",
+   "term": "link",
+   "type": "n.",
+   "ipa": "/liɳk/",
+   "topic": "Media"
+  },
+  {
+   "id": "w293",
+   "term": "subscribe",
+   "type": "v.",
+   "ipa": "/səbˈskraɪb/",
+   "topic": "Media"
+  },
+  {
+   "id": "w294",
+   "term": "thorough",
+   "type": "adj.",
+   "ipa": "/'θʌrə/",
+   "topic": "Media"
+  },
+  {
+   "id": "w295",
+   "term": "hospital",
+   "type": "n.",
+   "ipa": "/ˈhɒspɪt(ə)l/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w296",
+   "term": "admit",
+   "type": "v.",
+   "ipa": "/ədˈmɪt/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w297",
+   "term": "authorize",
+   "type": "v.",
+   "ipa": "/´ɔ:θə¸raiz/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w298",
+   "term": "designate",
+   "type": "v.",
+   "ipa": "/'dezignit/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w299",
+   "term": "escort",
+   "type": "n.ph.",
+   "ipa": "/'esko:t/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w300",
+   "term": "identify",
+   "type": "v.",
+   "ipa": "/aɪˈdentɪfaɪ/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w301",
+   "term": "mission",
+   "type": "n.",
+   "ipa": "/ˈmɪʃən/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w302",
+   "term": "permit",
+   "type": "v.",
+   "ipa": "/pəˈmɪt/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w303",
+   "term": "pertinent",
+   "type": "adj.",
+   "ipa": "/'pɔ:tinənt/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w304",
+   "term": "procedure",
+   "type": "n.",
+   "ipa": "/prəˈsidʒər/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w305",
+   "term": "result",
+   "type": "n.",
+   "ipa": "/ri'zʌlt/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w306",
+   "term": "statement",
+   "type": "n.",
+   "ipa": "/'steitmənt/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w307",
+   "term": "usually",
+   "type": "adv.",
+   "ipa": "/'ju:ʒuəli/",
+   "topic": "Hospitals"
+  },
+  {
+   "id": "w308",
+   "term": "accounting",
+   "type": "n.",
+   "ipa": "/ə'kauntiɳ/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w309",
+   "term": "accountant",
+   "type": "n.",
+   "ipa": "/əˈkaʊnt(ə)nt/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w310",
+   "term": "accumulate",
+   "type": "v.",
+   "ipa": "/ə'kju:mjuleit/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w311",
+   "term": "asset",
+   "type": "n.",
+   "ipa": "/'æset/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w312",
+   "term": "audit",
+   "type": "v.",
+   "ipa": "/'ɔ:dit/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w313",
+   "term": "budget",
+   "type": "n.",
+   "ipa": "/ˈbʌdʒɪt/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w314",
+   "term": "build up",
+   "type": "v.",
+   "ipa": "/'bildʌp/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w315",
+   "term": "client",
+   "type": "n.",
+   "ipa": "/'klaiənt/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w316",
+   "term": "debt",
+   "type": "n.",
+   "ipa": "/det/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w317",
+   "term": "outstanding",
+   "type": "adj.",
+   "ipa": "/aut'stændiɳ/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w318",
+   "term": "profitably",
+   "type": "adv.",
+   "ipa": "/ˌprɒfɪtəˈbɪləti/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w319",
+   "term": "reconcile",
+   "type": "v.",
+   "ipa": "/'rekənsail/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w320",
+   "term": "turnover",
+   "type": "n.",
+   "ipa": "/ˈtɜːnəʊvə(r)/",
+   "topic": "Accounting"
+  },
+  {
+   "id": "w321",
+   "term": "assemble",
+   "type": "v.",
+   "ipa": "/ə'sembl/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w322",
+   "term": "beforehand",
+   "type": "adv.",
+   "ipa": "/bi'fɔ:hænd/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w323",
+   "term": "complication",
+   "type": "n.",
+   "ipa": "/ˌkɑːmplɪˈkeɪʃn/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w324",
+   "term": "courier",
+   "type": "n.",
+   "ipa": "/'kuriə/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w325",
+   "term": "express",
+   "type": "adj.",
+   "ipa": "/iks'pres/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w326",
+   "term": "fold",
+   "type": "v.",
+   "ipa": "/fould/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w327",
+   "term": "layout",
+   "type": "n.",
+   "ipa": "/ˈleɪaʊt/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w328",
+   "term": "mention",
+   "type": "v.",
+   "ipa": "/'menʃn/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w329",
+   "term": "petition",
+   "type": "n.",
+   "ipa": "",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w330",
+   "term": "proof",
+   "type": "n.",
+   "ipa": "/proof/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w331",
+   "term": "register",
+   "type": "v.",
+   "ipa": "/'redʤistə/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w332",
+   "term": "revise",
+   "type": "v.",
+   "ipa": "/ri'vaiz/",
+   "topic": "Correspondence"
+  },
+  {
+   "id": "w333",
+   "term": "burden",
+   "type": "n.",
+   "ipa": "/'bə:dn/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w334",
+   "term": "commonly",
+   "type": "adv.",
+   "ipa": "/'kɔmənli/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w335",
+   "term": "delivery",
+   "type": "n.",
+   "ipa": "/dɪˈlɪvəri/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w336",
+   "term": "elegance",
+   "type": "n.",
+   "ipa": "/'eligəns/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w337",
+   "term": "fall to",
+   "type": "v.",
+   "ipa": "/fɔːl tuː/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w338",
+   "term": "impress",
+   "type": "v.",
+   "ipa": "/ɪmˈpres/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w339",
+   "term": "individual",
+   "type": "adj.",
+   "ipa": "/,indi'vidjuəl/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w340",
+   "term": "list",
+   "type": "n.",
+   "ipa": "/list/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w341",
+   "term": "multiple",
+   "type": "adj.",
+   "ipa": "/'mʌltipl/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w342",
+   "term": "narrow",
+   "type": "v.",
+   "ipa": "/'nærou/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w343",
+   "term": "pick up",
+   "type": "phr.v.",
+   "ipa": "/'pikʌp/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w344",
+   "term": "settle",
+   "type": "v.",
+   "ipa": "/'setl/",
+   "topic": "Ordering Lunch"
+  },
+  {
+   "id": "w345",
+   "term": "deal with",
+   "type": "v.",
+   "ipa": "/diːl wɪð/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w346",
+   "term": "destination",
+   "type": "n.",
+   "ipa": "/,desti'neiʃn/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w347",
+   "term": "distinguish",
+   "type": "v.",
+   "ipa": "/dis'tiɳgwiʃ/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w348",
+   "term": "economize",
+   "type": "v.",
+   "ipa": "/i:'kɔnəmaiz/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w349",
+   "term": "equivalent",
+   "type": "adj.",
+   "ipa": "/i'kwivələnt/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w350",
+   "term": "excursion",
+   "type": "n.",
+   "ipa": "/iks'kə:ʃn/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w351",
+   "term": "expense",
+   "type": "n.",
+   "ipa": "/iks'pens/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w352",
+   "term": "extend",
+   "type": "v.",
+   "ipa": "/iks'tend/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w353",
+   "term": "prospective",
+   "type": "adj.",
+   "ipa": "/prəˈspektɪv/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w354",
+   "term": "situation",
+   "type": "n.",
+   "ipa": "/,sitju'eiʃn/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w355",
+   "term": "substantially",
+   "type": "adv.",
+   "ipa": "/səb'stænʃəli/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w356",
+   "term": "system",
+   "type": "n.",
+   "ipa": "/ˈsɪstəm/",
+   "topic": "Airlines"
+  },
+  {
+   "id": "w357",
+   "term": "accurately",
+   "type": "adv.",
+   "ipa": "/ˈækjərət/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w358",
+   "term": "carrier",
+   "type": "n.",
+   "ipa": "/'kæriə/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w359",
+   "term": "fulfill",
+   "type": "v.",
+   "ipa": "/ful'fil/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w360",
+   "term": "catalog",
+   "type": "v.",
+   "ipa": "/ˈkat(ə)lɒg/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w361",
+   "term": "integral",
+   "type": "adj.",
+   "ipa": "/'intigrəl/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w362",
+   "term": "minimize",
+   "type": "v.",
+   "ipa": "/'minimaiz/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w363",
+   "term": "inventory",
+   "type": "n.",
+   "ipa": "/in'ventri/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w364",
+   "term": "on hand",
+   "type": "adj.",
+   "ipa": "/ɒn hænd/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w365",
+   "term": "remember",
+   "type": "v.",
+   "ipa": "/ri'membə/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w366",
+   "term": "ship",
+   "type": "v.",
+   "ipa": "/ʃip/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w367",
+   "term": "sufficiently",
+   "type": "adv.",
+   "ipa": "/səˈfɪʃnt/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w368",
+   "term": "supply",
+   "type": "n.",
+   "ipa": "/sə'plai/",
+   "topic": "Shipping"
+  },
+  {
+   "id": "w369",
+   "term": "action",
+   "type": "n.",
+   "ipa": "/ˈækʃn/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w370",
+   "term": "approach",
+   "type": "v.",
+   "ipa": "/əˈproʊtʃ/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w371",
+   "term": "audience",
+   "type": "n.",
+   "ipa": "/ˈɔːdiəns/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w372",
+   "term": "creative",
+   "type": "adj.",
+   "ipa": "/kriˈeɪtɪv/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w373",
+   "term": "dialogue",
+   "type": "n.",
+   "ipa": "/'daiəlɔg/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w374",
+   "term": "element",
+   "type": "n.",
+   "ipa": "/'elimənt/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w375",
+   "term": "experience",
+   "type": "n.",
+   "ipa": "/ɪkˈspɪriəns/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w376",
+   "term": "occur",
+   "type": "v.",
+   "ipa": "/əˈkɜː/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w377",
+   "term": "perform",
+   "type": "v.",
+   "ipa": "/pəˈfɔːm/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w378",
+   "term": "rehearse",
+   "type": "v.",
+   "ipa": "/rɪˈhɜːs/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w379",
+   "term": "review",
+   "type": "n.",
+   "ipa": "/rɪˈvjuː/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w380",
+   "term": "sell out",
+   "type": "v.",
+   "ipa": "/'selaut/",
+   "topic": "Theater"
+  },
+  {
+   "id": "w381",
+   "term": "annually",
+   "type": "adv.",
+   "ipa": "/'ænjuəli/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w382",
+   "term": "appointment",
+   "type": "n.",
+   "ipa": "/ə'pɔintmənt/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w383",
+   "term": "assess",
+   "type": "v.",
+   "ipa": "/ə'ses/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w384",
+   "term": "diagnose",
+   "type": "v.",
+   "ipa": "/´daiəg¸nouz/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w385",
+   "term": "effective",
+   "type": "adj.",
+   "ipa": "/ɪˈfektɪv/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w386",
+   "term": "instrument",
+   "type": "n.",
+   "ipa": "/'instrumənt/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w387",
+   "term": "manage",
+   "type": "v.",
+   "ipa": "/'mænidʤ/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w388",
+   "term": "prevent",
+   "type": "v.",
+   "ipa": "/prɪˈvent/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w389",
+   "term": "recommendation",
+   "type": "n.",
+   "ipa": "/,rekəmen'deiʃn/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w390",
+   "term": "record",
+   "type": "n.",
+   "ipa": "/´rekərd/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w391",
+   "term": "refer",
+   "type": "v.",
+   "ipa": "/ri'fə:/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w392",
+   "term": "serious",
+   "type": "adj.",
+   "ipa": "/'siəriəs/",
+   "topic": "Doctor's Office"
+  },
+  {
+   "id": "w393",
+   "term": "event",
+   "type": "n.",
+   "ipa": "/ɪˈvent/",
+   "topic": "Events"
+  },
+  {
+   "id": "w394",
+   "term": "assist",
+   "type": "v.",
+   "ipa": "/ə'sist/",
+   "topic": "Events"
+  },
+  {
+   "id": "w395",
+   "term": "coordinate",
+   "type": "v.",
+   "ipa": "/kou'ɔ:dneit/",
+   "topic": "Events"
+  },
+  {
+   "id": "w396",
+   "term": "dimension",
+   "type": "n.",
+   "ipa": "/di'menʃn/",
+   "topic": "Events"
+  },
+  {
+   "id": "w397",
+   "term": "exact",
+   "type": "adj.",
+   "ipa": "/ig'zækt/",
+   "topic": "Events"
+  },
+  {
+   "id": "w398",
+   "term": "general",
+   "type": "adj.",
+   "ipa": "/'dʤenərəl/",
+   "topic": "Events"
+  },
+  {
+   "id": "w399",
+   "term": "ideally",
+   "type": "adv.",
+   "ipa": "/ai'diəli/",
+   "topic": "Events"
+  },
+  {
+   "id": "w400",
+   "term": "lead time",
+   "type": "n.",
+   "ipa": "/ˈliːdtʌɪm/",
+   "topic": "Events"
+  },
+  {
+   "id": "w401",
+   "term": "plan",
+   "type": "n.",
+   "ipa": "/plæn/",
+   "topic": "Events"
+  },
+  {
+   "id": "w402",
+   "term": "proximity",
+   "type": "n.",
+   "ipa": "/prɔk´simiti/",
+   "topic": "Events"
+  },
+  {
+   "id": "w403",
+   "term": "regulate",
+   "type": "v.",
+   "ipa": "/ˈregjʊleɪt/",
+   "topic": "Events"
+  },
+  {
+   "id": "w404",
+   "term": "site",
+   "type": "n.",
+   "ipa": "/saɪt/",
+   "topic": "Events"
+  },
+  {
+   "id": "w405",
+   "term": "stage",
+   "type": "n.",
+   "ipa": "/steɪdʒ/",
+   "topic": "Events"
+  },
+  {
+   "id": "w406",
+   "term": "abundant",
+   "type": "adj.",
+   "ipa": "/ə'bʌndənt/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w407",
+   "term": "accomplishment",
+   "type": "n.",
+   "ipa": "/ə'kɔmpliʃmənt/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w408",
+   "term": "bring together",
+   "type": "v.",
+   "ipa": "/brɪŋ təˈɡɛðə/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w409",
+   "term": "candidate",
+   "type": "n.",
+   "ipa": "/'kændidit/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w410",
+   "term": "come up with",
+   "type": "",
+   "ipa": "/kʌm ʌp wɪð/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w411",
+   "term": "commensurate",
+   "type": "adj.",
+   "ipa": "/kə'menʃərit/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w412",
+   "term": "match",
+   "type": "n.",
+   "ipa": "/mætʃ/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w413",
+   "term": "profile",
+   "type": "n.",
+   "ipa": "/ˈprəʊfaɪl/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w414",
+   "term": "qualification",
+   "type": "n.",
+   "ipa": "/,kwɔlifi'keiʃn/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w415",
+   "term": "recruit",
+   "type": "n.",
+   "ipa": "/ri'kru:t/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w416",
+   "term": "submit",
+   "type": "v.",
+   "ipa": "/səb'mit/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w417",
+   "term": "time-consuming",
+   "type": "adj.",
+   "ipa": "/tʌɪm kənˈsjuːmɪŋ/",
+   "topic": "Job Ads & Recruitment"
+  },
+  {
+   "id": "w418",
+   "term": "agent",
+   "type": "n.",
+   "ipa": "/ˈeɪdʒənt/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w419",
+   "term": "announcement",
+   "type": "n.",
+   "ipa": "/ə'naunsmənt/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w420",
+   "term": "beverage",
+   "type": "n.",
+   "ipa": "/'bəvəridʤ/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w421",
+   "term": "blanket",
+   "type": "v.",
+   "ipa": "/ˈblæŋkɪt/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w422",
+   "term": "board",
+   "type": "v.",
+   "ipa": "/bɔ:d/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w423",
+   "term": "claim",
+   "type": "v.",
+   "ipa": "/kleɪm/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w424",
+   "term": "delay",
+   "type": "v.",
+   "ipa": "/di'lei/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w425",
+   "term": "depart",
+   "type": "v.",
+   "ipa": "/di'pɑ:t/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w426",
+   "term": "embarkation",
+   "type": "n.",
+   "ipa": "/em'bɑ:'keiʃn/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w427",
+   "term": "itinerary",
+   "type": "n.",
+   "ipa": "/aɪˈtɪnərəri/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w428",
+   "term": "prohibit",
+   "type": "v.",
+   "ipa": "/prə(ʊ)ˈhɪbɪt/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w429",
+   "term": "valid",
+   "type": "adj.",
+   "ipa": "/'vælid/",
+   "topic": "General Travel"
+  },
+  {
+   "id": "w430",
+   "term": "shopping",
+   "type": "n.",
+   "ipa": "/ˈʃɒpɪŋ/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w431",
+   "term": "bargain",
+   "type": "n.",
+   "ipa": "/bɑːɡən/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w432",
+   "term": "bear",
+   "type": "v.",
+   "ipa": "/beə/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w433",
+   "term": "behaviour",
+   "type": "n.",
+   "ipa": "/bi'heivjə/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w434",
+   "term": "checkout",
+   "type": "n.",
+   "ipa": "/tʃɛk aʊt/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w435",
+   "term": "comfort",
+   "type": "n.",
+   "ipa": "/'kʌmfət/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w436",
+   "term": "expand",
+   "type": "v.",
+   "ipa": "/iks'pænd/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w437",
+   "term": "explore",
+   "type": "v.",
+   "ipa": "/iks'plɔ:/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w438",
+   "term": "item",
+   "type": "n.",
+   "ipa": "/'aitem/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w439",
+   "term": "mandatory",
+   "type": "adj.",
+   "ipa": "/'mændətəri/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w440",
+   "term": "merchandise",
+   "type": "n.",
+   "ipa": "/'mə:tʃəndaiz/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w441",
+   "term": "strictly",
+   "type": "adv.",
+   "ipa": "/ˈstrɪktli/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w442",
+   "term": "trend",
+   "type": "n.",
+   "ipa": "/trend/",
+   "topic": "Shopping"
+  },
+  {
+   "id": "w443",
+   "term": "charge",
+   "type": "v.",
+   "ipa": "/tʃɑːdʒ/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w444",
+   "term": "compile",
+   "type": "v.",
+   "ipa": "/kəmˈpaɪl/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w445",
+   "term": "customer",
+   "type": "n.",
+   "ipa": "/'kʌstəmə/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w446",
+   "term": "discount",
+   "type": "n.",
+   "ipa": "/ˈdɪskaʊnt/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w447",
+   "term": "efficient",
+   "type": "adj.",
+   "ipa": "/i'fiʃənt/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w448",
+   "term": "estimate",
+   "type": "v.",
+   "ipa": "/ˈestɪmət/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w449",
+   "term": "impose",
+   "type": "v.",
+   "ipa": "/im'pouz/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w450",
+   "term": "mistake",
+   "type": "n.",
+   "ipa": "/mis'teik/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w451",
+   "term": "order",
+   "type": "n.",
+   "ipa": "/'ɔ:də/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w452",
+   "term": "promptly",
+   "type": "adv.",
+   "ipa": "/ˈprɒmptli/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w453",
+   "term": "rectify",
+   "type": "v.",
+   "ipa": "/'rektifai/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w454",
+   "term": "terms",
+   "type": "n.",
+   "ipa": "/tɜːmz/",
+   "topic": "Invoice"
+  },
+  {
+   "id": "w455",
+   "term": "music",
+   "type": "n.",
+   "ipa": "/ˈmjuːzɪk/",
+   "topic": "Music"
+  },
+  {
+   "id": "w456",
+   "term": "available",
+   "type": "adj.",
+   "ipa": "/əˈveɪləbl/",
+   "topic": "Music"
+  },
+  {
+   "id": "w457",
+   "term": "broaden",
+   "type": "v.",
+   "ipa": "/ˈbrɔːdən/",
+   "topic": "Music"
+  },
+  {
+   "id": "w458",
+   "term": "category",
+   "type": "n.",
+   "ipa": "/ˈkætəɡɔːri/",
+   "topic": "Music"
+  },
+  {
+   "id": "w459",
+   "term": "disparate",
+   "type": "adj.",
+   "ipa": "/'dispərit/",
+   "topic": "Music"
+  },
+  {
+   "id": "w460",
+   "term": "divide",
+   "type": "v.",
+   "ipa": "/dɪˈvaɪd/",
+   "topic": "Music"
+  },
+  {
+   "id": "w461",
+   "term": "favor",
+   "type": "v.",
+   "ipa": "/'feivə/",
+   "topic": "Music"
+  },
+  {
+   "id": "w462",
+   "term": "instinct",
+   "type": "n.",
+   "ipa": "/in'stiɳkt/",
+   "topic": "Music"
+  },
+  {
+   "id": "w463",
+   "term": "prefer",
+   "type": "v.",
+   "ipa": "/prɪˈfɜ:r/",
+   "topic": "Music"
+  },
+  {
+   "id": "w464",
+   "term": "reason",
+   "type": "n.",
+   "ipa": "/'ri:zn/",
+   "topic": "Music"
+  },
+  {
+   "id": "w465",
+   "term": "relaxation",
+   "type": "n.",
+   "ipa": "/,ri:læk'seiʃn/",
+   "topic": "Music"
+  },
+  {
+   "id": "w466",
+   "term": "taste",
+   "type": "n.",
+   "ipa": "/teist/",
+   "topic": "Music"
+  },
+  {
+   "id": "w467",
+   "term": "urge",
+   "type": "v.",
+   "ipa": "/ə:dʒ/",
+   "topic": "Music"
+  },
+  {
+   "id": "w468",
+   "term": "train",
+   "type": "n.",
+   "ipa": "/treɪn/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w469",
+   "term": "comprehensive",
+   "type": "adj.",
+   "ipa": "/,kɔmpri'hensiv/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w470",
+   "term": "deluxe",
+   "type": "adj.",
+   "ipa": "/di'luks ; di'lʌks/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w471",
+   "term": "directory",
+   "type": "n.",
+   "ipa": "/dɪˈrektəri/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w472",
+   "term": "duration",
+   "type": "n.",
+   "ipa": "/djuə'reiʃn/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w473",
+   "term": "entitle",
+   "type": "v.",
+   "ipa": "/ɪnˈtaɪt(ə)l/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w474",
+   "term": "fare",
+   "type": "n.",
+   "ipa": "/feə/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w475",
+   "term": "offset",
+   "type": "v.",
+   "ipa": "/'ɔ:fset/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w476",
+   "term": "operate",
+   "type": "v.",
+   "ipa": "/'ɔpəreit/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w477",
+   "term": "punctually",
+   "type": "adv.",
+   "ipa": "/'pʌɳktjuəli/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w478",
+   "term": "relatively",
+   "type": "adv.",
+   "ipa": "/'relətivli/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w479",
+   "term": "remainder",
+   "type": "n.",
+   "ipa": "/ri'meində/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w480",
+   "term": "remote",
+   "type": "adj.",
+   "ipa": "/rɪˈməʊt/",
+   "topic": "Trains"
+  },
+  {
+   "id": "w481",
+   "term": "disk",
+   "type": "n.",
+   "ipa": "/disk/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w482",
+   "term": "facilitate",
+   "type": "v.",
+   "ipa": "/fə'siliteit/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w483",
+   "term": "network",
+   "type": "v.",
+   "ipa": "/'netwə:k/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w484",
+   "term": "popularity",
+   "type": "n.",
+   "ipa": "/,pɔpju'læriti/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w485",
+   "term": "process",
+   "type": "n.",
+   "ipa": "/ˈprəʊses/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w486",
+   "term": "replace",
+   "type": "v.",
+   "ipa": "/ri'pleis/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w487",
+   "term": "revolution",
+   "type": "n.",
+   "ipa": "/,revə'lu:ʃn/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w488",
+   "term": "sharp",
+   "type": "adj.",
+   "ipa": "/ʃɑ:p/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w489",
+   "term": "skill",
+   "type": "n.",
+   "ipa": "/skil/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w490",
+   "term": "software",
+   "type": "n.",
+   "ipa": "/ˈsɒftweə(r)/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w491",
+   "term": "store",
+   "type": "v.",
+   "ipa": "/stɔ:/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w492",
+   "term": "technically",
+   "type": "adv.",
+   "ipa": "/ˈteknɪkli/",
+   "topic": "Electronics"
+  },
+  {
+   "id": "w493",
+   "term": "hotel",
+   "type": "n.",
+   "ipa": "/həʊˈtel/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w494",
+   "term": "advanced",
+   "type": "adj.",
+   "ipa": "/ədˈvɑːnst/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w495",
+   "term": "chain",
+   "type": "n.",
+   "ipa": "/tʃein/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w496",
+   "term": "check-in",
+   "type": "n.",
+   "ipa": "//",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w497",
+   "term": "confirm",
+   "type": "v.",
+   "ipa": "/kənˈfɜː(r)m/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w498",
+   "term": "expect",
+   "type": "v.",
+   "ipa": "/ɪkˈspekt/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w499",
+   "term": "housekeeper",
+   "type": "n.",
+   "ipa": "/'haus,ki:pə/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w500",
+   "term": "notify",
+   "type": "v.",
+   "ipa": "/ˈnəʊtɪfaɪ/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w501",
+   "term": "preclude",
+   "type": "v.",
+   "ipa": "/pri'klu:d/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w502",
+   "term": "quote",
+   "type": "v.",
+   "ipa": "/kwout/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w503",
+   "term": "rate",
+   "type": "n.",
+   "ipa": "/reɪt/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w504",
+   "term": "reservation",
+   "type": "n.",
+   "ipa": "/,rezə'veiʃn/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w505",
+   "term": "service",
+   "type": "n.",
+   "ipa": "/ˈsɜːvɪs/",
+   "topic": "Hotels"
+  },
+  {
+   "id": "w506",
+   "term": "accept",
+   "type": "v.",
+   "ipa": "/ək'sept/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w507",
+   "term": "balance",
+   "type": "v.",
+   "ipa": "/'bæləns/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w508",
+   "term": "borrow",
+   "type": "v.",
+   "ipa": "/'bɔrou/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w509",
+   "term": "cautiously",
+   "type": "adv.",
+   "ipa": "/ˈkɔːʃəsli/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w510",
+   "term": "deduct",
+   "type": "v.",
+   "ipa": "/di'dʌkt/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w511",
+   "term": "dividend",
+   "type": "n.",
+   "ipa": "/'dividend/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w512",
+   "term": "down payment",
+   "type": "n.",
+   "ipa": "/daʊn ˈpeɪmənt/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w513",
+   "term": "mortgage",
+   "type": "v.",
+   "ipa": "/ˈmɔːɡɪdʒ/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w514",
+   "term": "restricted",
+   "type": "adj.",
+   "ipa": "/ris'triktid/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w515",
+   "term": "signature",
+   "type": "n.",
+   "ipa": "/'signitʃə/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w516",
+   "term": "take out",
+   "type": "v.",
+   "ipa": "/A/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w517",
+   "term": "transaction",
+   "type": "n.",
+   "ipa": "/træn'zækʃn/",
+   "topic": "Banking"
+  },
+  {
+   "id": "w518",
+   "term": "investment",
+   "type": "n.",
+   "ipa": "/ɪnˈvest mənt/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w519",
+   "term": "aggressively",
+   "type": "adv.",
+   "ipa": "/əˈɡresɪv/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w520",
+   "term": "attitude",
+   "type": "n.",
+   "ipa": "/'ætitju:d/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w521",
+   "term": "commit",
+   "type": "v.",
+   "ipa": "/kə'mit/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w522",
+   "term": "conservative",
+   "type": "adj.",
+   "ipa": "/kən'sə:vətiv/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w523",
+   "term": "fund",
+   "type": "n.",
+   "ipa": "/fʌnd/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w524",
+   "term": "invest",
+   "type": "v.",
+   "ipa": "/in'vest/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w525",
+   "term": "long-term",
+   "type": "adj.",
+   "ipa": "/'lɔɳtə:m/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w526",
+   "term": "portfolio",
+   "type": "n.",
+   "ipa": "/pɔ:t'fouljou/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w527",
+   "term": "pull-out",
+   "type": "n.",
+   "ipa": "/ˈpʊl aʊt/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w528",
+   "term": "resource",
+   "type": "n.",
+   "ipa": "/rɪˈsɔːs/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w529",
+   "term": "return",
+   "type": "n.",
+   "ipa": "/ri'tə:n/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w530",
+   "term": "wisely",
+   "type": "adj.",
+   "ipa": "/waɪz/",
+   "topic": "Investment"
+  },
+  {
+   "id": "w531",
+   "term": "contract",
+   "type": "n.",
+   "ipa": "/kənˈtrakt/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w532",
+   "term": "abide by",
+   "type": "v.",
+   "ipa": "/ə'baid/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w533",
+   "term": "agreement",
+   "type": "n.",
+   "ipa": "/ə'gri:mənt/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w534",
+   "term": "assurance",
+   "type": "n.",
+   "ipa": "/ə'ʃuərəns/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w535",
+   "term": "cancellation",
+   "type": "n.",
+   "ipa": "/,kænse'leiʃn/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w536",
+   "term": "determine",
+   "type": "v.",
+   "ipa": "/di'tə:min/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w537",
+   "term": "engage",
+   "type": "v.",
+   "ipa": "/in'geidʤ/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w538",
+   "term": "establish",
+   "type": "v.",
+   "ipa": "/is'tæbliʃ/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w539",
+   "term": "obligate",
+   "type": "v.",
+   "ipa": "/'ɔbligeit/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w540",
+   "term": "party",
+   "type": "n.",
+   "ipa": "/'pɑ:ti/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w541",
+   "term": "provision",
+   "type": "n.",
+   "ipa": "/prəˈvɪʒn/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w542",
+   "term": "resolve",
+   "type": "v.",
+   "ipa": "/ri'zɔlv/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w543",
+   "term": "specific",
+   "type": "adj.",
+   "ipa": "/spəˈsɪfɪk/",
+   "topic": "Contracts"
+  },
+  {
+   "id": "w544",
+   "term": "desire",
+   "type": "v.",
+   "ipa": "/di'zaiə/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w545",
+   "term": "detail",
+   "type": "v.",
+   "ipa": "/'di:teil/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w546",
+   "term": "forecast",
+   "type": "v.",
+   "ipa": "/fɔ:'kɑ:st/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w547",
+   "term": "level",
+   "type": "n.",
+   "ipa": "/'levl/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w548",
+   "term": "overall",
+   "type": "adj.",
+   "ipa": "/'ouvərɔ:l/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w549",
+   "term": "perspective",
+   "type": "n.",
+   "ipa": "/pə'spektiv/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w550",
+   "term": "project",
+   "type": "v.",
+   "ipa": "/ˈprɒdʒekt/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w551",
+   "term": "realistic",
+   "type": "adj.",
+   "ipa": "/riə'listik/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w552",
+   "term": "target",
+   "type": "n.",
+   "ipa": "/'tɑ:git/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w553",
+   "term": "translation",
+   "type": "n.",
+   "ipa": "/træns'leiʃn/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w554",
+   "term": "typically",
+   "type": "adv.",
+   "ipa": "/ˈtɪpɪkli/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w555",
+   "term": "yield",
+   "type": "v.",
+   "ipa": "/jiːld/",
+   "topic": "Financial Statements"
+  },
+  {
+   "id": "w556",
+   "term": "appeal",
+   "type": "n.",
+   "ipa": "/əˈpiːl/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w557",
+   "term": "arrive",
+   "type": "v.",
+   "ipa": "/ə'raiv/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w558",
+   "term": "compromise",
+   "type": "n.",
+   "ipa": "/'kɔmprəmaiz/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w559",
+   "term": "daringly",
+   "type": "adv.",
+   "ipa": "/ˈdeərɪŋli/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w560",
+   "term": "familiar",
+   "type": "adj.",
+   "ipa": "/fə'miljə/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w561",
+   "term": "guide",
+   "type": "n.",
+   "ipa": "/gaɪd/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w562",
+   "term": "majority",
+   "type": "n.",
+   "ipa": "/mə'dʤɔriti/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w563",
+   "term": "mix",
+   "type": "n,v.",
+   "ipa": "/miks/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w564",
+   "term": "rely",
+   "type": "v.",
+   "ipa": "/ri'lai/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w565",
+   "term": "secure",
+   "type": "adj.",
+   "ipa": "/sɪˈkjʊər/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w566",
+   "term": "subjective",
+   "type": "adj.",
+   "ipa": "/səb'dʤektiv/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w567",
+   "term": "suggestion",
+   "type": "n.",
+   "ipa": "/səˈdʒestʃən/",
+   "topic": "Selecting A Restaurant"
+  },
+  {
+   "id": "w568",
+   "term": "adjustment",
+   "type": "n.",
+   "ipa": "/ə'dʤʌstmənt/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w569",
+   "term": "automatically",
+   "type": "adv.",
+   "ipa": "/ˌɔːtəˈmætɪkli/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w570",
+   "term": "crucial",
+   "type": "adj.",
+   "ipa": "/'kru:ʃjəl/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w571",
+   "term": "discrepancy",
+   "type": "n.",
+   "ipa": "/dis'krepənsi/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w572",
+   "term": "disturb",
+   "type": "v.",
+   "ipa": "/dis'tə:b/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w573",
+   "term": "liability",
+   "type": "n.",
+   "ipa": "/,laiə'biliti/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w574",
+   "term": "reflection",
+   "type": "n.",
+   "ipa": "/rɪˈflekʃn/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w575",
+   "term": "run",
+   "type": "v.",
+   "ipa": "/rʌn/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w576",
+   "term": "scan",
+   "type": "v.",
+   "ipa": "/skæn/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w577",
+   "term": "subtract",
+   "type": "v.",
+   "ipa": "/səb'trækt/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w578",
+   "term": "tedious",
+   "type": "adj.",
+   "ipa": "/'ti:djəs/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w579",
+   "term": "verify",
+   "type": "v.",
+   "ipa": "/'verifai/",
+   "topic": "Inventory"
+  },
+  {
+   "id": "w580",
+   "term": "consult",
+   "type": "v.",
+   "ipa": "/kən'sʌlt/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w581",
+   "term": "control",
+   "type": "v.",
+   "ipa": "/kən'troul/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w582",
+   "term": "convenient",
+   "type": "adj.",
+   "ipa": "/kənˈviːniənt/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w583",
+   "term": "detect",
+   "type": "v.",
+   "ipa": "/di'tekt/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w584",
+   "term": "factor",
+   "type": "n.",
+   "ipa": "/'fæktə/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w585",
+   "term": "interaction",
+   "type": "n.",
+   "ipa": "/,intər'ækʃn/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w586",
+   "term": "limit",
+   "type": "n.",
+   "ipa": "/'limit/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w587",
+   "term": "monitor",
+   "type": "v.",
+   "ipa": "/'mɔnitə/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w588",
+   "term": "potential",
+   "type": "adj.",
+   "ipa": "/pəˈtenʃl/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w589",
+   "term": "sample",
+   "type": "n.",
+   "ipa": "/ˈsæmpl/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w590",
+   "term": "sense",
+   "type": "n.",
+   "ipa": "/sens/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w591",
+   "term": "volunteer",
+   "type": "n.",
+   "ipa": "/ˌvɒlənˈtɪə(r)/",
+   "topic": "Pharmacy"
+  },
+  {
+   "id": "w592",
+   "term": "address",
+   "type": "v.",
+   "ipa": "/ə'dres/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w593",
+   "term": "avoid",
+   "type": "v.",
+   "ipa": "/ə'vɔid/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w594",
+   "term": "demonstrate",
+   "type": "v.",
+   "ipa": "/'demənstreit/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w595",
+   "term": "develop",
+   "type": "v.",
+   "ipa": "/di'veləp/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w596",
+   "term": "evaluate",
+   "type": "v.",
+   "ipa": "/i'væljueit/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w597",
+   "term": "gather",
+   "type": "v.",
+   "ipa": "/'gæðə/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w598",
+   "term": "offer",
+   "type": "n.",
+   "ipa": "/'ɔfə/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w599",
+   "term": "primarily",
+   "type": "adv.",
+   "ipa": "/'praimərili/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w600",
+   "term": "risk",
+   "type": "n.",
+   "ipa": "/rɪsk/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w601",
+   "term": "strategy",
+   "type": "n.",
+   "ipa": "/ˈstrætədʒi/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w602",
+   "term": "strong",
+   "type": "adj.",
+   "ipa": "/strɔɳ/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w603",
+   "term": "substitution",
+   "type": "n.",
+   "ipa": "/,sʌbsti'tju:ʃn/",
+   "topic": "Business Planning"
+  },
+  {
+   "id": "w604",
+   "term": "achievement",
+   "type": "n.",
+   "ipa": "/ə'tʃi:vmənt/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w605",
+   "term": "contribute",
+   "type": "v.",
+   "ipa": "/kən'tribju:t/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w606",
+   "term": "dedication",
+   "type": "n.",
+   "ipa": "/,dedi'keiʃn/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w607",
+   "term": "look forward to",
+   "type": "",
+   "ipa": "",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w608",
+   "term": "look to",
+   "type": "v.",
+   "ipa": "/lʊk tuː/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w609",
+   "term": "loyal",
+   "type": "adj.",
+   "ipa": "/'lɔiəl/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w610",
+   "term": "merit",
+   "type": "n.",
+   "ipa": "/'merit/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w611",
+   "term": "obviously",
+   "type": "adv.",
+   "ipa": "/ˈɒbviəsli/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w612",
+   "term": "productive",
+   "type": "adj.",
+   "ipa": "/prəˈdʌktɪv/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w613",
+   "term": "promote",
+   "type": "v.",
+   "ipa": "/prəˈməʊt/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w614",
+   "term": "recognition",
+   "type": "n.",
+   "ipa": "/,rekəg'niʃn/",
+   "topic": "Promotions, Pensions & Award"
+  },
+  {
+   "id": "w615",
+   "term": "value",
+   "type": "v.",
+   "ipa": "/'vælju:/",
+   "topic": "Promotions, Pensions & Award"
+  }
+ ]
+}
