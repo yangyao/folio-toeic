@@ -43,13 +43,23 @@ const dialog=document.querySelector('#learner-dialog');
 const learnerForm=document.querySelector('#learner-form');
 const nameButton=document.querySelector('#learner-name');
 const syncButton=document.querySelector('#cloud-action');
-const cloud=cloudProgress(()=>state,(message,action)=>{
-  const status=document.querySelector('#cloud-status');
+const cloudStatus=document.querySelector('#cloud-status');
+let statusTimer;
+const setStatus=(message,action='')=>{
+  clearTimeout(statusTimer);
   const saving=action==='saving';
-  status.textContent=message;
-  status.classList.toggle('sk-inline',saving);
-  status.setAttribute('aria-label',saving?'正在保存进度':message);
-  syncButton.hidden=!action || saving;syncButton.dataset.action=action||'';
+  cloudStatus.textContent=saving?'保存中':message;
+  cloudStatus.classList.remove('saving','saved','error');
+  if(cloudStatus.textContent){
+    cloudStatus.classList.add(saving?'saving':action?'error':'saved');
+    cloudStatus.setAttribute('aria-label',saving?'正在保存进度':message);
+    if(!saving&&!action)statusTimer=setTimeout(()=>{cloudStatus.textContent='';cloudStatus.removeAttribute('aria-label');cloudStatus.classList.remove('saved');},2600);
+  }else cloudStatus.removeAttribute('aria-label');
+};
+const cloud=cloudProgress(()=>state,(message,action)=>{
+  setStatus(message,action);
+  syncButton.hidden=!action || action==='saving';
+  syncButton.dataset.action=action||'';
   syncButton.textContent=action==='retry'?'重试':action==='reload'?'读取云端':'';
 });
 const save=()=>cloud.save();
@@ -150,7 +160,7 @@ syncButton.onclick=async()=>{
   syncButton.disabled=true;
   syncButton.classList.add('busy-button');
   try{const data=await cloud.open(cloud.name);activate(cloud.name,data);navigate('home');}
-  catch{document.querySelector('#cloud-status').textContent='读取失败，请重试。';}
+  catch{setStatus('读取失败，请重试。','retry');}
   finally{syncButton.disabled=false;syncButton.classList.remove('busy-button');}
 };
 const filtered = () => all.filter(q => (!part || q.p === part) && (!set || q.set === set));
@@ -669,7 +679,7 @@ if(rememberedName){
   try{
     activate(rememberedName,await cloud.open(rememberedName));
   }catch{
-    document.querySelector('#cloud-status').textContent='暂时无法读取云端档案，点「选择学习者」可重试。';
+    setStatus('暂时无法读取云端档案，点「选择学习者」可重试。','retry');
   }
 }
 app.removeAttribute('aria-label');
