@@ -13,6 +13,6 @@ description: 对 folio-toeic（托业刷题应用，toeic.phpman.top）执行真
 
 ## 快速参考
 
-- 站点：https://toeic.phpman.top（生产，Cloudflare Workers）；国内 CN 访客会被重定向到镜像 http://hk.wwszxc.tax:33932（由 192.168.2.123 的 launchd 服务每 5 分钟自动同步，若内容过期在镜像机 `/Users/yangyao/folio-toeic` 执行 `tools/update-mirror.sh`）。
+- 站点：https://toeic.phpman.top（生产，Cloudflare Workers）；国内 CN 访客会被重定向到镜像 http://hk.wwszxc.tax:33932（由 192.168.2.123 的 launchd 服务每 5 分钟自动同步，若内容过期见 `skills/cn-mirror/SKILL.md`（在镜像机 192.168.2.123 的 /Users/yangyao/folio-toeic 执行 skills/cn-mirror/scripts/update-mirror.sh））。
 - 数据完整性可先用 Python 对 `site/data/bank.json` 做静态审计（字段完整、文件存在、占位材料有图），再进浏览器实测。
 - 报告写入仓库 `notes/`，完成后合并汇总到 `docs/`。
