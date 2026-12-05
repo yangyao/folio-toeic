@@ -52,6 +52,7 @@ const setNav=open=>{
   navToggle.setAttribute('aria-label',open?'关闭菜单':'打开菜单');
 };
 navToggle.onclick=()=>setNav(!document.body.classList.contains('nav-open'));
+document.querySelector('#nav-close').onclick=()=>setNav(false);
 navScrim.onclick=()=>setNav(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setNav(false);});
 const cloudStatus=document.querySelector('#cloud-status');
@@ -129,7 +130,8 @@ async function askName(next=null){
   void loadLearnerNames();
 }
 nameButton.onclick=()=>askName();
-document.querySelector('#learner-cancel').onclick=()=>dialog.close();
+document.querySelector('#learner-close').onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
 function activate(name,data){
   state=data.state;activeCard=null;reviewRound=null;reviewPrompt=null;selectedDay=null;
   cloud.use(name,data.revision);nameButton.textContent=name+' · 切换';

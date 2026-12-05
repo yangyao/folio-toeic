@@ -139,7 +139,11 @@ main[data-page=result] details { border-top: 1px solid var(--line); margin: 0; p
 #update-notice[hidden] { display:none; }
 #update-notice button { background:var(--lime); color:#203f35; font-weight:700; padding:6px 14px; }
 #learner-name {overflow-wrap:anywhere;}
-#learner-dialog {width:min(390px,94vw);border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--paper);color:var(--ink);}
+#learner-dialog {width:min(390px,94vw);border:1px solid var(--line);border-radius:12px;padding:24px;background:var(--paper);color:var(--ink);}
+#learner-close { position:absolute; top:12px; right:12px; width:36px; height:36px; padding:0; font-size:24px; line-height:1; color:#52685d; border-radius:8px; }
+#learner-dialog h2 { margin:0 0 16px; padding-right:40px; }
+.dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+.dialog-actions .primary { width:100%; }
 #learner-dialog::backdrop {background:rgb(17 40 30 / .38);}
 #learner-form label {display:grid;gap:4px;margin:12px 0;}
 #learner-form input {font:inherit;padding:8px;}
@@ -223,7 +227,9 @@ header #learner-name {
 #nav-scrim { position:fixed; inset:0; z-index:25; background:rgb(17 40 30 / .38); }
 @media (max-width:700px) {
   #nav-toggle { display:grid; place-items:center; width:44px; height:44px; font-size:22px; padding:0; border:1px solid var(--line); border-radius:8px; flex-shrink:0; }
-  nav { position:fixed; z-index:30; top:0; bottom:0; left:0; width:min(280px,80vw); flex-direction:column; align-items:stretch; gap:4px; margin:0; padding:16px 12px; background:var(--paper); border-right:1px solid var(--line); transform:translateX(-105%); visibility:hidden; transition:transform .25s ease,visibility .25s ease; }
+  #nav-close { display:grid; place-items:center; align-self:flex-end; width:36px; height:36px; padding:0; font-size:24px; color:#52685d; border-radius:8px; margin-bottom:6px; }
+  #nav-close { display:none; }
+nav { position:fixed; z-index:30; top:0; bottom:0; left:0; width:min(280px,80vw); flex-direction:column; align-items:stretch; gap:4px; margin:0; padding:10px 12px; background:var(--paper); border-right:1px solid var(--line); transform:translateX(-105%); visibility:hidden; transition:transform .25s ease,visibility .25s ease; }
   body.nav-open nav { transform:none; visibility:visible; }
   nav button { text-align:left; min-height:48px; font-size:17px; }
 }
