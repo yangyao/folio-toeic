@@ -260,3 +260,13 @@ body[data-page="session"] #passage { max-height:min(50dvh, 520px); overflow-y:au
 
 .vocab-topic > .panel { margin: 4px 0 16px; }
 .vocab-topic > .panel .metric { font-size: 40px; }
+
+#group-dialog { width:min(420px,94vw); border:1px solid var(--line); border-radius:12px; padding:20px; background:var(--paper); color:var(--ink); position:relative; }
+#group-dialog::backdrop { background:rgb(17 40 30 / .38); }
+#group-dialog h2 { margin:0 0 14px; padding-right:40px; }
+.group-choices { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.group-choice { border:1px solid var(--line); border-radius:999px; padding:6px 14px; background:var(--paper); color:var(--ink); }
+.group-choice:hover { background:#eef2e9; }
+.group-choices[hidden] { display:none; }
+#group-dialog label { display:block; margin:10px 0 0; font-size:14px; }
+#group-dialog input { display:block; width:100%; margin-top:6px; }

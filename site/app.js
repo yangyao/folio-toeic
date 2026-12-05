@@ -86,6 +86,41 @@ const cloud=cloudProgress(()=>state,(message,action)=>{
   syncButton.textContent=action==='retry'?'重试':action==='reload'?'读取云端':'';
 });
 const save=()=>cloud.save();
+const DEFAULT_GROUP='default';
+const groupDialog=document.querySelector('#group-dialog');
+const groupForm=document.querySelector('#group-form');
+function favGroups(){
+  if(!Array.isArray(state.wordGroups)||!state.wordGroups.length)state.wordGroups=[{id:DEFAULT_GROUP,name:'默认分组'}];
+  return state.wordGroups;
+}
+let groupResolve=null;
+function openGroupDialog(mode='choose'){
+  const choices=document.querySelector('#group-choices');
+  document.querySelector('#group-title').textContent=mode==='create'?'新建分组':'收藏到分组';
+  document.querySelector('#group-submit').textContent=mode==='create'?'创建分组':'新建并收藏';
+  choices.hidden=mode==='create';
+  choices.innerHTML=favGroups().map(g=>`<button type="button" class="group-choice" data-group="${g.id}">${escape(g.name)}</button>`).join('');
+  groupForm.elements.name.value='';
+  document.querySelector('#group-error').textContent='';
+  groupDialog.showModal();
+  return new Promise(resolve=>{groupResolve=resolve;});
+}
+document.querySelector('#group-close').onclick=()=>groupDialog.close();
+document.querySelector('#group-choices').addEventListener('click',event=>{
+  const choice=event.target.closest('[data-group]');if(!choice)return;
+  const resolve=groupResolve;groupResolve=null;groupDialog.close();resolve?.(choice.dataset.group);
+});
+groupDialog.addEventListener('close',()=>{const resolve=groupResolve;groupResolve=null;resolve?.(null);});
+groupForm.onsubmit=event=>{
+  event.preventDefault();
+  const name=groupForm.elements.name.value.trim();
+  const error=document.querySelector('#group-error');
+  if(!name){error.textContent='请输入分组名称。';return;}
+  const groups=favGroups();
+  const existing=groups.find(g=>g.name===name);
+  if(!existing){groups.push({id:newId(),name});save();}
+  const resolve=groupResolve;groupResolve=null;groupDialog.close();resolve?.(existing?.id||groups[groups.length-1].id);
+};
 const learnerKey='folio.learner.name';
 let rememberedName='';
 try{rememberedName=localStorage.getItem(learnerKey)||'';}catch{}
@@ -148,18 +183,35 @@ function activate(name,data){
   cloud.use(name,data.revision);nameButton.textContent=name+' · 切换';
   rememberedName=name;
   try{localStorage.setItem(learnerKey,name);}catch{}
+  normalizeFavoriteGroups();
   normalizeFavoriteRound();
 }
-// 收藏=整组学习：旧轮次若只含部分收藏，补齐到当前全部收藏；已答完的轮次直接结束
+// 旧数据没有分组：收藏词统一归入「默认分组」
+function normalizeFavoriteGroups(){
+  let changed=false;
+  if(!Array.isArray(state.wordGroups)||!state.wordGroups.length){state.wordGroups=[{id:DEFAULT_GROUP,name:'默认分组'}];changed=true;}
+  const ids=new Set(state.wordGroups.map(g=>g.id));
+  for(const c of state.vocabulary||[]){
+    if(c.kind==='word'&&c.src!=='toeic600'&&!ids.has(c.group)){c.group=DEFAULT_GROUP;changed=true;}
+  }
+  if(changed)save();
+}
+// 收藏分组=整组学习：旧轮次若只含部分词，补齐到该分组当前全部词；已答完的轮次直接结束
 function normalizeFavoriteRound(){
   const round=state.wordReview;
-  if(!round||round.group!=='我的收藏')return;
+  if(!round)return;
+  const fav=favoriteGroupOfRound(round);
+  if(!fav)return;
+  let changed=false;
+  const name=favGroups().find(g=>g.id===fav)?.name||'默认分组';
+  if(round.fav!==fav){round.fav=fav;changed=true;}
+  if(round.group!==name){round.group=name;changed=true;}
   if(!round.queue.some(item=>item.correct===undefined)){delete state.wordReview;save();return;}
+  if(round.scope==='due'){if(changed)save();return;}
   const ids=new Set(round.queue.map(item=>item.id));
-  const missing=(state.vocabulary||[]).filter(c=>c.kind==='word'&&c.src!=='toeic600'&&!ids.has(c.id));
-  if(!missing.length)return;
-  round.queue.push(...missing.map(c=>({id:c.id})));
-  save();
+  const missing=cards().filter(c=>c.kind==='word'&&c.src!=='toeic600'&&(c.group||DEFAULT_GROUP)===fav&&!ids.has(c.id));
+  if(missing.length){round.queue.push(...missing.map(c=>({id:c.id})));changed=true;}
+  if(changed)save();
 }
 learnerForm.onsubmit=async event=>{
   event.preventDefault();
@@ -368,10 +420,10 @@ document.addEventListener('pointerdown',event=>{
 });
 const wordDialog=document.querySelector('#word-dialog');
 const form=document.querySelector('#word-form');
-function addStudyWord(entry,source,context=''){
+function addStudyWord(entry,source,context='',group=DEFAULT_GROUP){
   if(cards().some(c=>c.kind==='word' && normalizeTerm(c.term)===normalizeTerm(entry.term)))return false;
   (state.vocabulary ||= []).push({id:newId(),kind:'word',term:entry.term,meaning:entry.meaning,
-    context,source,due:Date.now(),level:0,misses:0});
+    context,source,group,due:Date.now(),level:0,misses:0});
   return true;
 }
 function vocabTools(q,showSuggestions){
@@ -411,9 +463,23 @@ function dueLabel(time){
   if(time<=Date.now())return '待复习';
   return new Date(time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 复习';
 }
+function hasUnfinishedVocabRound(){
+  const r=state.wordReview;
+  return !!r&&r.queue.some(item=>item.correct===undefined);
+}
+function favoriteGroupOfRound(round){
+  if(!round)return '';
+  if(round.fav&&favGroups().some(g=>g.id===round.fav))return round.fav;
+  const queueCards=(round.queue||[]).map(item=>cards().find(c=>c.id===item.id)).filter(Boolean);
+  if(!queueCards.length||queueCards.some(c=>c.src==='toeic600'))return '';
+  const ids=new Set(queueCards.map(c=>c.group||DEFAULT_GROUP));
+  return ids.size===1?[...ids][0]:'';
+}
 function roundGroupName(round){
   if(!round)return '';
-  if(round.group)return round.group;
+  const fav=favoriteGroupOfRound(round);
+  if(fav)return favGroups().find(g=>g.id===fav)?.name||'默认分组';
+  if(round.group&&round.group!=='我的收藏')return round.group;
   const topicOfTerm=new Map((toeic600?.words||[]).map(w=>[normalizeTerm(w.term),w.topic]));
   const queueCards=(round.queue||[]).map(item=>cards().find(c=>c.id===item.id)).filter(Boolean);
   const counts=new Map();
@@ -426,58 +492,97 @@ function roundGroupName(round){
   return best&&toeic===queueCards.length&&best[1]>=queueCards.length/2?best[0]:'我的收藏';
 }
 function vocabulary(){
+  normalizeFavoriteGroups();
+  if(state.wordReview&&!state.wordReview.group&&toeic600)state.wordReview.group=roundGroupName(state.wordReview);
+  normalizeFavoriteRound();
   const wordCards=cards().filter(c=>c.kind==='word');
   const toeicCards=wordCards.filter(c=>c.src==='toeic600');
   const userCards=wordCards.filter(c=>c.src!=='toeic600');
-  const due=dueCards(wordCards);
   const catalog=toeic600||{topics:[],words:[]};
   const inReview=new Map(toeicCards.map(c=>[normalizeTerm(c.term),c]));
   const candidate=state.wordReview;
   const round=candidate&&candidate.queue.some(item=>item.correct===undefined)?candidate:null;
+  const roundFav=favoriteGroupOfRound(round);
   const roundGroup=roundGroupName(round);
-  const last=state.vocabLast;
 
-  // 统一学习面板：待复习大数字 + 进度说明 + 操作区
-  const studyPanel=(dueCount,label,info,inner)=>
-    `<section class="panel"><b class="metric">${dueCount}</b> ${label}<p class="muted">${info}</p><div>${inner}</div></section>`;
+  const roundStats=r=>{
+    const main=r.queue.filter(item=>!item.retry);
+    const answered=main.filter(item=>item.correct!==undefined).length;
+    return {main,answered,retryPending:r.queue.filter(item=>item.retry&&item.correct===undefined).length,
+      mainUnanswered:main.length-answered};
+  };
 
-  // 分组 = 学习单元；我的收藏与主题分组共用同一模板
-  const groupView=(title,{total,learnedCards,unlearned=0,open=false,studyAll=false})=>{
+  // 统一学习面板：大数字 + 进度说明 + 操作区
+  const studyPanel=(count,label,info,inner)=>
+    `<section class="panel"><b class="metric">${count}</b> ${label}<p class="muted">${info}</p><div>${inner}</div></section>`;
+
+  // 分组 = 学习单元；主题分组与收藏分组共用同一模板
+  const groupView=(title,{total,learnedCards,unlearned=0,open=false,favorites=false,studied=false,current=false,studyAction,reviewAction})=>{
     const groupDue=learnedCards.filter(c=>c.due<=Date.now()).length;
     const learned=learnedCards.length;
-    const isCurrent=!!round&&roundGroup===title;
-    const remaining=isCurrent?round.queue.filter(item=>item.correct===undefined).length:0;
+    const isCurrent=current&&!!round;
+    const stats=isCurrent?roundStats(round):null;
     const inner=isCurrent?reviewProgress(round)+button('继续本轮','review','primary')
-      :studyAll&&total>0?button(`学习本组 · ${total} 词`,'toeic-review:'+encodeURIComponent(title),'primary')
-      :unlearned>0?button(`学习本组 · ${unlearned} 新词`,'toeic-study:'+encodeURIComponent(title),'primary')
-      :groupDue>0?button(`复习本组 · ${groupDue} 张`,'toeic-review:'+encodeURIComponent(title),'primary')
+      :total===0?'<p class="muted">这个分组还没有词条。</p>'
+      :favorites?!studied?button('学习本组',studyAction,'primary')
+        :groupDue>0?button('复习本组',reviewAction,'primary')
+        :'<p class="muted">本组已学完，暂无待复习。</p>'
+      :unlearned>0?button('学习本组',studyAction,'primary')
+      :groupDue>0?button('复习本组',reviewAction,'primary')
       :'<p class="muted">本组已学完，暂无待复习。</p>';
-    const count=isCurrent?remaining:groupDue;
-    const label=isCurrent?'张未完成':'张待复习';
-    const info=isCurrent?`学习中 · 全组 ${total} 词`:`本组 · 已学 ${learned} / ${total}${groupDue?` · 待复习 ${groupDue} 张`:''}`;
+    const retryOnly=isCurrent&&!stats.mainUnanswered;
+    const learning=!isCurrent&&!favorites&&unlearned>0;
+    const favUnstudied=!isCurrent&&favorites&&!studied;
+    const count=isCurrent?(retryOnly?stats.retryPending:stats.mainUnanswered)
+      :favUnstudied?total:learning?unlearned:groupDue;
+    const label=isCurrent?(retryOnly?'词待重练':'词待学')
+      :favUnstudied?'词待学':learning?'词待学':'词待复习';
+    const info=isCurrent?'学习中 · 全组 '+total+' 词'
+      :favorites?`收藏分组 · 共 ${total} 词${studied?` · 到期 ${groupDue} 词`:''}`
+      :`本组 · 已学 ${learned} / ${total} 词${learning&&groupDue?` · 到期 ${groupDue} 词`:''}`;
     return `<details class="vocab-topic"${open?' open':''}><summary><span>${escape(title)} · ${total} 词</span></summary>${studyPanel(count,label,info,inner)}</details>`;
   };
 
   const topicGroups=catalog.topics.map(t=>{
     const words=catalog.words.filter(w=>w.topic===t.title);
     const groupCards=words.map(w=>inReview.get(normalizeTerm(w.term))).filter(Boolean);
-    return groupView(t.title,{total:words.length,learnedCards:groupCards,unlearned:words.length-groupCards.length});
+    return groupView(t.title,{total:words.length,learnedCards:groupCards,unlearned:words.length-groupCards.length,
+      current:!roundFav&&roundGroup===t.title,
+      studyAction:'toeic-study:'+encodeURIComponent(t.title),reviewAction:'toeic-review:'+encodeURIComponent(t.title)});
   }).join('');
 
-  const mineGroup=groupView('我的收藏',{total:userCards.length,learnedCards:userCards,open:true,studyAll:true});
+  const mineGroups=favGroups().map(g=>{
+    const groupCards=userCards.filter(c=>(c.group||DEFAULT_GROUP)===g.id);
+    return groupView(g.name,{total:groupCards.length,learnedCards:groupCards,favorites:true,studied:!!g.at,
+      open:g.id===DEFAULT_GROUP,current:roundFav===g.id,
+      studyAction:'fav-study:'+g.id,reviewAction:'fav-review:'+g.id});
+  }).join('');
 
-  const remaining=round?round.queue.filter(item=>item.correct===undefined).length:0;
-  const top=studyPanel(round?remaining:due.length,
-    round?'张未完成':'张待复习',
-    round?`学习中：${escape(roundGroup)}`
-         :last?`全部词汇 · 上次学习：${escape(last.group)}`
-         :catalog.words.length?'全部词汇 · 选择一个分组开始学习':'从题目解析中收藏词条，或从题库学词',
+  const mine=`<div class="vocab-tools">${button('＋ 新建分组','group-new')}</div>${mineGroups}`;
+
+  const stats=round?roundStats(round):null;
+  const retryOnly=!!stats&&!stats.mainUnanswered;
+  // 顶部面板与当前页签同口径：先看待学词，再看到期词
+  const scopeUnlearned=vocabTab==='mine'
+    ?userCards.filter(c=>!favGroups().find(g=>g.id===(c.group||DEFAULT_GROUP))?.at).length
+    :catalog.words.filter(w=>!inReview.has(normalizeTerm(w.term))).length;
+  const scopeDue=dueCards(vocabTab==='mine'?userCards:toeicCards).length;
+  const scopeName=vocabTab==='mine'?'我的收藏':'核心词汇';
+  const scopeTotal=vocabTab==='mine'?userCards.length:catalog.words.length;
+  const topCount=round?(retryOnly?stats.retryPending:stats.mainUnanswered)
+    :scopeUnlearned>0?scopeUnlearned:scopeDue;
+  const topLabel=round?(retryOnly?'词待重练':'词待学')
+    :scopeUnlearned>0?'词待学':'词待复习';
+  const topInfo=round?`学习中：${escape(roundGroup)}`
+    :vocabTab==='mine'?`我的收藏 · 共 ${userCards.length} 词`
+    :`核心词汇 · 已学 ${scopeTotal-scopeUnlearned} / ${scopeTotal} 词`;
+  const top=studyPanel(topCount,topLabel,topInfo,
     round?reviewProgress(round)+button('继续本轮','review','primary')
          :'<p class="muted">展开下方分组，选择一组开始。</p>');
 
   return `<section class="setup">${top}
     <div class="vocab-tabs">${button('核心词汇 · 615','vocab-tab:core','tab'+(vocabTab==='core'?' active':''))}${button(`我的收藏 · ${userCards.length}`,'vocab-tab:mine','tab'+(vocabTab==='mine'?' active':''))}</div>
-    ${vocabTab==='mine'?mineGroup:(catalog.words.length?topicGroups:'<p>题库加载中…</p>')}</section>`;
+    ${vocabTab==='mine'?mine:(catalog.words.length?topicGroups:'<p>题库加载中…</p>')}</section>`;
 }
 function wordPrompt(card){
   if(reviewPrompt?.id===card.id)return reviewPrompt;
@@ -517,7 +622,7 @@ function reviewProgress(round){
   const completed=main.filter(item=>item.correct!==undefined).length;
   const retryPending=round.queue.filter(item=>item.retry&&item.correct===undefined).length;
   return `<div class="review-progress">
-    <div class="review-progress-label"><b>本轮进度</b><span>已答 ${completed} / ${main.length} 张${retryPending?` · 待重练 ${retryPending} 张`:''}</span></div>
+    <div class="review-progress-label"><b>本轮进度</b><span>首轮已答 ${completed} / ${main.length} 词${retryPending?` · 待重练 ${retryPending} 词`:''}</span></div>
     <div class="review-steps" aria-hidden="true">${main.map(item=>`<i class="${item.correct===undefined?'':item.correct?'passed':'missed'}"></i>`).join('')}</div>
   </div>`;
 }
@@ -531,7 +636,7 @@ function reviewView(){
   if(!card){
     const main=reviewRound.queue.filter(item=>!item.retry);
     const retries=reviewRound.queue.filter(item=>item.retry && item.correct);
-    return `<section class="setup"><h2>本轮复习完成</h2>${reviewProgress(reviewRound)}<p>首次答对 ${main.filter(item=>item.correct).length} / ${main.length} 张${retries.length?' · 重练答对 '+retries.length+' 张':''}</p>${button('返回词汇本','vocab','primary')}</section>`;
+    return `<section class="setup"><h2>本轮复习完成</h2>${reviewProgress(reviewRound)}<p>首次答对 ${main.filter(item=>item.correct).length} / ${main.length} 词${retries.length?' · 重练答对 '+retries.length+' 词':''}</p>${button('返回词汇本','vocab','primary')}</section>`;
   }
   const item=currentReviewItem();
   const q=byId.get(card.source);
@@ -567,7 +672,6 @@ async function startReview(){
     reviewRound.group='我的收藏';
     if(reviewRound.queue.length){state.wordReview=reviewRound;save();}
   }
-  if(reviewRound?.group)state.vocabLast={group:reviewRound.group,at:Date.now()};
   nextCard();
 }
 function nextCard(){
@@ -706,7 +810,7 @@ document.addEventListener('change',e=>{
   render();
   document.querySelector(`input[name="${name}"]:checked`)?.focus({preventScroll:true});
 });
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.jump){
     document.getElementById(b.dataset.jump)?.scrollIntoView({block:'start'});
@@ -733,22 +837,42 @@ document.addEventListener('click',e=>{
 
     case 'vocab-tab':vocabTab=value;render();break;
     case 'toeic-review':{
+      if(hasUnfinishedVocabRound()&&!confirm('当前分组还没学完，开始新的分组会放弃当前进度。继续吗？'))break;
       const group=decodeURIComponent(value);
       const terms=new Set((toeic600?.words||[]).filter(x=>x.topic===group).map(x=>normalizeTerm(x.term)));
-      const pool=group==='我的收藏'
-        ? cards().filter(c=>c.kind==='word'&&c.src!=='toeic600')
-        : cards().filter(c=>c.kind==='word'&&c.src==='toeic600'&&terms.has(normalizeTerm(c.term)));
-      const queue=(group==='我的收藏'?pool:dueCards(pool))
+      const queue=dueCards(cards().filter(c=>c.kind==='word'&&c.src==='toeic600'&&terms.has(normalizeTerm(c.term))))
         .sort((a,b)=>a.due-b.due).map(c=>({id:c.id}));
       if(!queue.length){render();break;}
       reviewRound={queue,index:0,group};
       state.wordReview=reviewRound;
-      state.vocabLast={group,at:Date.now()};
       save();
       nextCard();
       break;
     }
+    case 'fav-study':
+    case 'fav-review':{
+      if(hasUnfinishedVocabRound()&&!confirm('当前分组还没学完，开始新的分组会放弃当前进度。继续吗？'))break;
+      const group=favGroups().find(g=>g.id===value);
+      if(!group)break;
+      const pool=cards().filter(c=>c.kind==='word'&&c.src!=='toeic600'&&(c.group||DEFAULT_GROUP)===group.id);
+      const scope=action==='fav-study'?'all':'due';
+      const queue=(scope==='all'?pool:dueCards(pool))
+        .sort((a,b)=>a.due-b.due).map(c=>({id:c.id}));
+      if(!queue.length)break;
+      group.at=Date.now();
+      reviewRound={queue,index:0,group:group.name,fav:group.id,scope};
+      state.wordReview=reviewRound;
+      save();
+      nextCard();
+      break;
+    }
+    case 'group-new':{
+      const id=await openGroupDialog('create');
+      if(id)render();
+      break;
+    }
     case 'toeic-study':{
+      if(hasUnfinishedVocabRound()&&!confirm('当前分组还没学完，开始新的分组会放弃当前进度。继续吗？'))break;
       const topic=decodeURIComponent(value);
       const words=(toeic600?.words||[]).filter(x=>x.topic===topic);
       for(const w of words){
@@ -761,15 +885,19 @@ document.addEventListener('click',e=>{
       const ids=cards().filter(c=>c.src==='toeic600'&&words.some(w=>normalizeTerm(w.term)===normalizeTerm(c.term))).map(c=>c.id);
       reviewRound={queue:ids.map(id=>({id})),index:0,group:t.title};
       state.wordReview=reviewRound;
-      state.vocabLast={group:t.title,at:Date.now()};
       save();
       nextCard();
       break;
     }
     case 'study-word':{
+      if(b.disabled)break;
       const q=byId.get(value);
       const entry=q?.vocab?.[Number(index)];
-      if(entry && addStudyWord(entry,q.id,q.stem))save();
+      if(!entry)break;
+      const groups=favGroups();
+      const gid=groups.length>1?await openGroupDialog('choose'):groups[0].id;
+      if(!gid)break;
+      if(addStudyWord(entry,q.id,q.stem,gid))save();
       b.textContent='已收藏';b.disabled=true;break;
     }
     case 'review':void startReview();break;

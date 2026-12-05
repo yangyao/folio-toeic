@@ -11,4 +11,10 @@
 </main><dialog id="word-dialog" aria-labelledby="word-title"><form id="word-form">
 <h2 id="word-title">添加词条</h2><label>单词或词组<input name="term" maxlength="180" required autocomplete="off"></label>
 <label>释义或记忆提示<textarea name="meaning" maxlength="1200" required rows="3"></textarea></label>
-<p id="word-error" role="status"></p><div class="actions"><button type="submit" class="primary">保存词条</button><button type="button" id="cancel-word">取消</button></div></form></dialog><script type="module" src="app.js"></script></html>
+<p id="word-error" role="status"></p><div class="actions"><button type="submit" class="primary">保存词条</button><button type="button" id="cancel-word">取消</button></div></form></dialog><dialog id="group-dialog" aria-labelledby="group-title"><form id="group-form">
+<button type="button" id="group-close" class="dialog-x" aria-label="关闭">×</button>
+<h2 id="group-title">收藏到分组</h2>
+<div id="group-choices" class="group-choices"></div>
+<label>新建分组<input name="name" maxlength="20" autocomplete="off" placeholder="例如：商务谈判"></label>
+<p id="group-error" role="status"></p>
+<div class="dialog-actions"><button class="primary" type="submit" id="group-submit">新建并收藏</button></div></form></dialog><script type="module" src="app.js"></script></html>
