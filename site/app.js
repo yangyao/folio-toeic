@@ -258,8 +258,18 @@ function briefing() {
 function library() {
   const available=[...new Set(all.filter(q=>q.set===set).map(q=>q.p))].sort();
   const choices=[['0','全套'],...available.map(p=>[String(p),'Part '+p])];
-  const list=Object.entries(bank.sets).map(([id,name])=>
-    `<button data-action="choose-set:${escape(id)}" aria-pressed="${id===set}">${escape(name)}${id===set?' ✓':''}</button>`).join('');
+  const list=(() => {
+    const cats=[['模拟试卷',id=>/^go-(?:[1-9]|10)$/.test(id)],
+      ['专项练习',id=>id==='go-0'||/^go-(?:1[1-9]|2[0-5])$/.test(id)||id.startsWith('p')],
+      ['日常练习',id=>id.startsWith('day')]];
+    let out='';
+    for(const [label,match] of cats){
+      const rows=Object.entries(bank.sets).filter(([id])=>match(id));
+      if(rows.length)out+=`<h3>${label}</h3>`+rows.map(([id,name])=>
+        `<button data-action="choose-set:${escape(id)}" aria-pressed="${id===set}">${escape(name)}${id===set?' ✓':''}</button>`).join('');
+    }
+    return out;
+  })();
   return `<section class="setup"><h2>补充练习</h2><button class="set-picker" data-action="pick-set" aria-haspopup="dialog"><small>套题</small><b>${escape(bank.sets[set])}</b><span aria-hidden="true">⌄</span></button>
     <dialog id="set-dialog" aria-labelledby="set-title"><div class="heading"><h2 id="set-title">选择套题</h2>${button('关闭','close-set')}</div><div class="set-list">${list}</div></dialog>
     ${segments('题型','library-part',choices,String(part))}

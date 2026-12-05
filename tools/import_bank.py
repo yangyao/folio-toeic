@@ -47,7 +47,15 @@ for q in db.execute("""SELECT q.*, a.file_name FROM questions q LEFT JOIN audio_
                        ON a.id=q.audio_id ORDER BY q.test_no,q.part,q.q_no"""):
     test = q["test_no"]
     key = f"go-{test}"
-    sets[key] = f'Test {test:02}' if test else '拓展專項'
+    # go-1..10 是听力+阅读齐全的整卷；go-11..24 只有阅读部分，go-25 只有听力部分。
+    if not test:
+        sets[key] = '拓展专项'
+    elif test <= 10:
+        sets[key] = f'Test {test:02}'
+    elif test <= 24:
+        sets[key] = f'阅读专项 {test - 10:02}'
+    else:
+        sets[key] = f'听力专项 {test - 24:02}'
     questions.append(dict(id=q["id"],set=key,p=q["part"],n=q["q_no"],g=q["passage_id"],
                           stem=q["stem_md"],opts=json.loads(q["options_json"]),a=q["answer"],
                           exp=q["explanation_md"],vocab=json.loads(q["vocab_json"]),

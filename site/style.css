@@ -115,6 +115,8 @@ main[data-page=result] details { border-top: 1px solid var(--line); margin: 0; p
 #word-dialog::backdrop { background:rgb(17 40 30 / .38); }
 #word-form label { display:grid; gap:5px; margin:12px 0; }
 #word-form input,#word-form textarea { font:inherit; padding:9px; width:100%; border:1px solid var(--line); border-radius:6px; }
+.set-list h3 { margin:16px 0 6px; font:600 13px/1.6 system-ui; color:#516759; }
+.set-list h3:first-child { margin-top:0; }
 .vocab-tools { display:flex; align-items:center; gap:8px; margin-top:12px; }
 .vocab-row { border-bottom:1px solid var(--line); padding:8px 0; overflow-wrap:anywhere; }
 .vocab-row small { color:#52685d; margin-left:10px; }
