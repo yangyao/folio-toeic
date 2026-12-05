@@ -19,10 +19,6 @@ try {
   app.querySelector('button').onclick=()=>location.reload();
   throw error;
 }
-app.removeAttribute('aria-label');
-app.setAttribute('aria-busy','false');
-document.querySelector('header nav').inert=false;
-document.querySelector('#learner-name').disabled=false;
 const all = Object.entries(bank.catalog).flatMap(([set,rows])=>rows.map(([id,p,n,a])=>({id,set,p,n,a})));
 bank.groups={};
 const setRequests=new Map();
@@ -57,6 +53,9 @@ const cloud=cloudProgress(()=>state,(message,action)=>{
   syncButton.textContent=action==='retry'?'重试':action==='reload'?'读取云端':'';
 });
 const save=()=>cloud.save();
+const learnerKey='folio.learner.name';
+let rememberedName='';
+try{rememberedName=localStorage.getItem(learnerKey)||'';}catch{}
 let afterSelect=null;
 async function askName(next=null){
   if(cloud.pending){
@@ -64,7 +63,7 @@ async function askName(next=null){
     if(cloud.pending){alert('当前进度尚未保存，请先处理页面顶部的保存提示。');return;}
   }
   afterSelect=next;
-  learnerForm.elements.name.value=cloud.name;
+  learnerForm.elements.name.value=cloud.name||rememberedName;
   document.querySelector('#learner-error').textContent='';
   dialog.showModal();learnerForm.elements.name.focus();
 }
@@ -73,6 +72,8 @@ document.querySelector('#learner-cancel').onclick=()=>dialog.close();
 function activate(name,data){
   state=data.state;activeCard=null;revealed=false;selectedDay=null;
   cloud.use(name,data.revision);nameButton.textContent=name+' · 切换';
+  rememberedName=name;
+  try{localStorage.setItem(learnerKey,name);}catch{}
 }
 learnerForm.onsubmit=async event=>{
   event.preventDefault();
@@ -87,7 +88,7 @@ learnerForm.onsubmit=async event=>{
     const data=await cloud.open(name);
     if(!dialog.open)return;
     if(cloud.pending)throw Error('旧档案尚未保存，请稍后再切换。');
-    // One-time opt-in import for an empty cloud profile. Never write browser storage.
+    // Offer to import legacy progress into an empty cloud profile.
     let imported=false;
     if(!data.revision){
       let old;
@@ -501,6 +502,17 @@ document.addEventListener('click',e=>{
       break;
   }
 });
+if(rememberedName){
+  try{
+    activate(rememberedName,await cloud.open(rememberedName));
+  }catch{
+    document.querySelector('#cloud-status').textContent='暂时无法读取云端档案，点「选择学习者」可重试。';
+  }
+}
+app.removeAttribute('aria-label');
+app.setAttribute('aria-busy','false');
+document.querySelector('header nav').inert=false;
+document.querySelector('#learner-name').disabled=false;
 render();
 
 function refreshDay(){
