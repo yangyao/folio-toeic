@@ -632,6 +632,9 @@ app.addEventListener('submit',event=>{
   gradeWord(event.target.elements.answer.value);
 });
 function reviewView(){
+  if(!reviewRound&&state.wordReview)reviewRound=state.wordReview;
+  const active=currentReviewItem();
+  if(active&&!activeCard)activeCard=active.id;
   const card=cards().find(c=>c.id===activeCard);
   if(!card){
     const main=reviewRound.queue.filter(item=>!item.retry);
@@ -883,7 +886,7 @@ document.addEventListener('click',async e=>{
       }
       save();
       const ids=cards().filter(c=>c.src==='toeic600'&&words.some(w=>normalizeTerm(w.term)===normalizeTerm(c.term))).map(c=>c.id);
-      reviewRound={queue:ids.map(id=>({id})),index:0,group:t.title};
+      reviewRound={queue:ids.map(id=>({id})),index:0,group:topic};
       state.wordReview=reviewRound;
       save();
       nextCard();
