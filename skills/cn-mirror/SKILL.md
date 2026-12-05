@@ -1,21 +1,21 @@
 ---
 name: cn-mirror
-description: 维护 folio-toeic 的中国大陆快速访问镜像站（hk.wwszxc.tax:33932）。当用户要求同步镜像、排查镜像过期、搭建或下线 CN 分流时使用。
+description: 维护 folio-toeic 的中国大陆快速访问镜像站（地址为生产 secret `CN_LEARNER_ORIGIN`，不入仓库）。当用户要求同步镜像、排查镜像过期、搭建或下线 CN 分流时使用。
 ---
 
 # 中国大陆镜像站（可选旁路能力）
 
 ## 功能与定位
 
-主站 `https://toeic.phpman.top` 由 Cloudflare Workers 托管；中国大陆直连 Cloudflare 较慢或不可达时，CN 访客会被自动分流到镜像站 `http://hk.wwszxc.tax:33932` 以获得快速访问。**这是可选的特殊场景能力**——大多数自建用户不需要；主站在未配置分流的环境下不受任何影响。
+主站 `https://toeic.phpman.top` 由 Cloudflare Workers 托管；中国大陆直连 Cloudflare 较慢或不可达时，CN 访客会被自动分流到镜像站 镜像站地址（生产 secret `CN_LEARNER_ORIGIN`） 以获得快速访问。**这是可选的特殊场景能力**——大多数自建用户不需要；主站在未配置分流的环境下不受任何影响。
 
 ## 架构
 
 ```
-CN 访客 ──302──▶ hk.wwszxc.tax:33932（frp 内网穿透）
+CN 访客 ──302──▶ 镜像站（frp 内网穿透隧道）
                      │
                      ▼
-        192.168.2.123（Mac mini）
+        镜像机（内网 Mac mini）
         launchd 服务 com.yangyao.toeic-site
         node tools/dev.mjs @ :8766，checkout 位于 /Users/yangyao/folio-toeic
                      ▲
@@ -37,7 +37,7 @@ CN 访客 ──302──▶ hk.wwszxc.tax:33932（frp 内网穿透）
 ## 日常运维
 
 - 同步：正常情况下自动进行；手动触发则 SSH 到镜像机，在 checkout 里运行 `bash skills/cn-mirror/scripts/update-mirror.sh`
-- 验证：`curl -s http://127.0.0.1:8766/style.css | grep -c '<最新版本的标记>'`（如某个新 CSS 规则）；公网侧 `curl -s http://hk.wwszxc.tax:33932/style.css` 同样校验（隧道带宽不稳定，大文件可能截断，重试即可）
+- 验证：`curl -s http://127.0.0.1:8766/style.css | grep -c '<最新版本的标记>'`（如某个新 CSS 规则）；公网侧 `curl -s 镜像站地址/style.css` 同样校验（隧道带宽不稳定，大文件可能截断，重试即可）
 - 日志：镜像机 `~/Library/Logs/folio-toeic-update.log`
 
 ## 故障排查

@@ -13,7 +13,7 @@ export default {
       const mirror = new URL(env.CN_LEARNER_ORIGIN);
       mirror.pathname = pathname;
       mirror.search = url.search;
-      if (mirror.protocol === 'https:' || mirror.origin === 'http://hk.wwszxc.tax:33932') {
+      {
         return new Response(null, {status:302, headers:{Location:mirror.href,'Cache-Control':'private, no-store'}});
       }
     }

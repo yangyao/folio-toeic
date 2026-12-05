@@ -31,7 +31,7 @@ npx wrangler dev
 
 ## 镜像站（中国大陆访客分流）
 
-- 镜像：http://hk.wwszxc.tax:33932，由 192.168.2.123（Mac mini）的 launchd 服务 `com.yangyao.toeic-site` 托管，checkout 位于 `/Users/yangyao/folio-toeic`
+- 镜像：镜像站地址，由 镜像机（内网 Mac mini）的 launchd 服务 `com.yangyao.toeic-site` 托管，checkout 位于镜像机本地的 checkout
 - 自动更新器 `com.yangyao.toeic-update` 每 300 秒执行 `skills/cn-mirror/scripts/update-mirror.sh`（拉取 → 测试 → 健康检查 → 切换，失败自动回滚）
 - 手动同步：SSH 到镜像机后在 checkout 里运行 `bash skills/cn-mirror/scripts/update-mirror.sh`
 - 镜像站的搭建、运维、故障排查与下线步骤：见 `skills/cn-mirror/SKILL.md`
