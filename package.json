@@ -1,1 +1,14 @@
-{"name":"folio-toeic","private":true,"type":"module","scripts":{"dev":"node tools/dev.mjs"},"devDependencies":{"wrangler":"^4.171.0"}}
+{
+  "name": "folio-toeic",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "build": "bash tools/build-assets.sh",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy:production": "wrangler deploy --config wrangler.production.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

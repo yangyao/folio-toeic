@@ -1,5 +1,0 @@
-references
-tools
-*.db*
-.env*
-node_modules

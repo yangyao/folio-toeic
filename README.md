@@ -20,8 +20,12 @@
 
 同名会打开同一份档案，知道名字的人都能查看和修改记录。正在计时的试卷在离开页面后仍会继续计时。
 
-## 反馈与自建
+## 自建一份 Folio
+
+[![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fyangyao%2Ffolio-toeic)
+
+登录 Cloudflare、连接 GitHub 并确认部署后，Workers Builds 会生成题库，并为你的站点准备独立的学习记录数据库。[部署说明](docs/setup.md)
+
+## 反馈
 
 遇到题目、音频或图片对不上的情况，可以在反馈时附上试卷名、Part 和题号。[提交问题](https://github.com/yangyao/folio-toeic/issues)
-
-希望在自己的设备上运行或部署，可以查看[本地运行与部署](docs/setup.md)，其中也列出了题库素材来源和导入方式。

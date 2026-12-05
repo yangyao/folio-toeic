@@ -1,11 +1,18 @@
 {
-  "$schema":"node_modules/wrangler/config-schema.json",
-  "name":"folio-toeic",
-  "main":"worker.js",
-  "compatibility_date":"2026-05-01",
-  "workers_dev":true,
-  "vars":{"CN_LEARNER_ORIGIN":"http://hk.wwszxc.tax:33932"},
-  "routes":[{"pattern":"toeic.phpman.top","custom_domain":true}],
-  "assets":{"directory":"./site","run_worker_first":true,"binding":"ASSETS"},
-  "d1_databases":[{"binding":"DB","database_name":"folio-toeic-progress","database_id":"ef7011e3-b5b7-46c4-b351-18fe7d42667c"}]
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "folio-toeic",
+  "main": "worker.js",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./site",
+    "run_worker_first": true,
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "folio-toeic-progress"
+    }
+  ]
 }
