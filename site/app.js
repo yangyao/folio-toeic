@@ -520,26 +520,31 @@ function vocabulary(){
   const groupView=(title,{total,learnedCards,unlearned=0,open=false,favorites=false,studied=false,current=false,studyAction,reviewAction})=>{
     const groupDue=learnedCards.filter(c=>c.due<=Date.now()).length;
     const learned=learnedCards.length;
+    const nextDue=learnedCards.length?Math.min(...learnedCards.map(c=>c.due)):0;
+    const nextDueText=nextDue>Date.now()
+      ?new Date(nextDue).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}):'';
     const isCurrent=current&&!!round;
     const stats=isCurrent?roundStats(round):null;
+    const rest=`<p class="muted">全组词都在复习计划中，到期后会自动出现在待复习里。</p>`;
     const inner=isCurrent?reviewProgress(round)+button('继续本轮','review','primary')
       :total===0?'<p class="muted">这个分组还没有词条。</p>'
       :favorites?!studied?button('学习本组',studyAction,'primary')
         :groupDue>0?button('复习本组',reviewAction,'primary')
-        :'<p class="muted">本组已学完，暂无待复习。</p>'
+        :rest
       :unlearned>0?button('学习本组',studyAction,'primary')
       :groupDue>0?button('复习本组',reviewAction,'primary')
-      :'<p class="muted">本组已学完，暂无待复习。</p>';
+      :rest;
     const retryOnly=isCurrent&&!stats.mainUnanswered;
     const learning=!isCurrent&&!favorites&&unlearned>0;
     const favUnstudied=!isCurrent&&favorites&&!studied;
+    const atRest=!isCurrent&&total>0&&groupDue===0&&(favorites?studied:unlearned===0);
     const count=isCurrent?(retryOnly?stats.retryPending:stats.mainUnanswered)
-      :favUnstudied?total:learning?unlearned:groupDue;
+      :atRest?total:favUnstudied?total:learning?unlearned:groupDue;
     const label=isCurrent?(retryOnly?'词待重练':'词待学')
-      :favUnstudied?'词待学':learning?'词待学':'词待复习';
+      :atRest?'词已学':favUnstudied||learning?'词待学':'词待复习';
     const info=isCurrent?'学习中 · 全组 '+total+' 词'
-      :favorites?`收藏分组 · 共 ${total} 词${studied?` · 到期 ${groupDue} 词`:''}`
-      :`本组 · 已学 ${learned} / ${total} 词${learning&&groupDue?` · 到期 ${groupDue} 词`:''}`;
+      :favorites?`收藏分组 · 共 ${total} 词${atRest&&nextDueText?` · 下次复习 ${nextDueText}`:''}`
+      :`本组 · 已学 ${learned} / ${total} 词${learning&&groupDue?` · 到期 ${groupDue} 词`:atRest&&nextDueText?` · 下次复习 ${nextDueText}`:''}`;;
     return `<details class="vocab-topic"${open?' open':''}><summary><span>${escape(title)} · ${total} 词</span></summary>${studyPanel(count,label,info,inner)}</details>`;
   };
 
