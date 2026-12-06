@@ -581,8 +581,10 @@ function vocabulary(){
          :'<p class="muted">展开下方分组，选择一组开始。</p>');
 
   return `<section class="setup">${top}
-    <div class="vocab-tabs">${button('核心词汇 · 615','vocab-tab:core','vocab-tab'+(vocabTab==='core'?' active':''))}${button(`我的收藏 · ${userCards.length}`,'vocab-tab:mine','vocab-tab'+(vocabTab==='mine'?' active':''))}</div>
-    ${vocabTab==='mine'?mine:(catalog.words.length?topicGroups:'<p>题库加载中…</p>')}</section>`;
+    <div class="vocab-card">
+      <div class="vocab-tabs">${button('核心词汇 · 615','vocab-tab:core','vocab-tab'+(vocabTab==='core'?' active':''))}${button(`我的收藏 · ${userCards.length}`,'vocab-tab:mine','vocab-tab'+(vocabTab==='mine'?' active':''))}</div>
+      ${vocabTab==='mine'?mine:(catalog.words.length?topicGroups:'<p>题库加载中…</p>')}
+    </div></section>`;
 }
 function wordPrompt(card){
   if(reviewPrompt?.id===card.id)return reviewPrompt;
