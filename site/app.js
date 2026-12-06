@@ -559,10 +559,15 @@ function vocabulary(){
     return `<details class="vocab-topic"${open?' open':''}><summary><span>${escape(title)} · ${total} 词</span></summary>${studyPanel(count,label,info,inner)}</details>`;
   };
 
+  // 核心词汇：学过 = 在学习轮次里答过（答对或答错都算）
+  const studiedCore=word=>{
+    const c=inReview.get(normalizeTerm(word.term));
+    return !!c&&(c.level>0||c.misses>0);
+  };
   const topicGroups=catalog.topics.map(t=>{
     const words=catalog.words.filter(w=>w.topic===t.title);
-    const groupCards=words.map(w=>inReview.get(normalizeTerm(w.term))).filter(Boolean);
-    return groupView(t.title,{total:words.length,learnedCards:groupCards,unlearned:words.length-groupCards.length,
+    const learnedCards=words.filter(studiedCore).map(w=>inReview.get(normalizeTerm(w.term)));
+    return groupView(t.title,{total:words.length,learnedCards,unlearned:words.length-learnedCards.length,
       current:!roundFav&&roundGroup===t.title,
       studyAction:'toeic-study:'+encodeURIComponent(t.title)});
   }).join('');
@@ -583,7 +588,7 @@ function vocabulary(){
   // 顶部面板与当前页签同口径
   const scopeUnlearned=vocabTab==='mine'
     ?userCards.filter(c=>!favGroups().find(g=>g.id===(c.group||DEFAULT_GROUP))?.at).length
-    :catalog.words.filter(w=>!inReview.has(normalizeTerm(w.term))).length;
+    :catalog.words.filter(w=>!studiedCore(w)).length;
   const scopeName=vocabTab==='mine'?'我的收藏':'核心词汇';
   const scopeTotal=vocabTab==='mine'?userCards.length:catalog.words.length;
   const topCount=round?(retryOnly?stats.retryPending:stats.mainUnanswered)
