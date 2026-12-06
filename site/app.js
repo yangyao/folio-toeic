@@ -321,7 +321,7 @@ function briefing() {
 }
 function library() {
   const available=[...new Set(all.filter(q=>q.set===set).map(q=>q.p))].sort();
-  const choices=[['0','全套'],...available.map(p=>[String(p),'Part '+p])];
+  const choices=[['0','全套'],...available.map(p=>[String(p),names[p]||('Part '+p)])];
   const list=(() => {
     const cats=[['模拟试卷',id=>/^go-(?:[1-9]|10)$/.test(id)],
       ['专项练习',id=>id==='go-0'||/^go-(?:1[1-9]|2[0-5])$/.test(id)||id.startsWith('p')],
