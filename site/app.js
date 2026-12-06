@@ -923,6 +923,13 @@ document.addEventListener('click',async e=>{
       break;
     }
     case 'fav-add':openWord(null,null,value);break;
+    case 'word':{
+      const groups=favGroups();
+      const gid=groups.length>1?await openGroupDialog('choose'):groups[0].id;
+      if(!gid)break;
+      openWord(value,null,gid);
+      break;
+    }
     case 'group-new':{
       const id=await openGroupDialog('create');
       if(id)render();
