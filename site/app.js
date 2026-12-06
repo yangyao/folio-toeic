@@ -288,7 +288,7 @@ function journalCard() {
     return items.map(item=>({...item,title:activityTitle(entry)}));
   }).sort((a,b)=>b.at-a.at);
   return `<section class="panel journal"><div class="heading"><h2>${isToday?'今日学习':date.toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+'的学习'}</h2><div>${stats.count?'<strong class="stamp">✓ 已打卡</strong>':''}${isToday?button('开始练习','daily','primary'):''}</div></div>
-    <p>${stats.count?`已答 <b>${stats.count}</b> 题${rows.length?` · <span class="muted">最近：${rows[0].title}</span>`:''}`:isToday?'最多 10 题，先复习到期错题，再练新题。':'当天没有作答记录。'}</p>
+    <p>${stats.count?`已答 <b>${stats.count}</b> 题${rows.length?` · <span class="muted">最近：${rows[0].title}</span>`:''}`:isToday?'最多 10 题，先复习该复习的错题，再练新题。':'当天没有作答记录。'}</p>
     <div class="week-strip" aria-label="最近七天">${daysHtml}</div><p class="week-stats"><b>本周已学 ${week} 天</b>　<span class="muted">连续 ${streak} 天</span></p>
     ${rows.length?`<details ${isToday?'':'open'} class="journal-log"><summary><span>学习记录</span></summary>${rows.map(r=>`<div class="journal-entry"><time>${clock(r.at)}</time><div><b>${r.title}</b><br>${r.text}</div></div>`).join('')}</details>`:''}</section>`;
 }
@@ -529,7 +529,7 @@ function vocabulary(){
       ?new Date(nextDue).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}):'';
     const isCurrent=current&&!!round;
     const stats=isCurrent?roundStats(round):null;
-    const rest=`<div class="row-actions">${button('再学一遍',studyAction,'primary')}${favorites?button('＋ 添加词汇','fav-add:'+groupId):''}</div><p class="muted">全组词都在复习计划中，到期后会自动出现在待复习里。</p>`;
+    const rest=`<div class="row-actions">${button('再学一遍',studyAction,'primary')}${favorites?button('＋ 添加词汇','fav-add:'+groupId):''}</div><p class="muted">这组词都学过了，之后会自动回到待复习列表，也可以现在再过一遍。</p>`;
     const addBtn=favorites?button('＋ 添加词汇','fav-add:'+groupId):'';
     const withAdd=part=>favorites?`<div class="row-actions">${part}${addBtn}</div>`:part;
     const inner=isCurrent?reviewProgress(round)+button('继续本轮','review','primary')
@@ -550,7 +550,7 @@ function vocabulary(){
       :atRest?'词已学':favUnstudied||learning?'词待学':'词待复习';
     const info=isCurrent?'学习中 · 全组 '+total+' 词'
       :favorites?`收藏分组 · 共 ${total} 词${atRest&&nextDueText?` · 下次复习 ${nextDueText}`:''}`
-      :`本组 · 已学 ${learned} / ${total} 词${learning&&groupDue?` · 到期 ${groupDue} 词`:atRest&&nextDueText?` · 下次复习 ${nextDueText}`:''}`;;
+      :`本组 · 已学 ${learned} / ${total} 词${learning&&groupDue?` · 待复习 ${groupDue} 词`:atRest&&nextDueText?` · 下次复习 ${nextDueText}`:''}`;;
     return `<details class="vocab-topic"${open?' open':''}><summary><span>${escape(title)} · ${total} 词</span></summary>${studyPanel(count,label,info,inner)}</details>`;
   };
 
@@ -573,7 +573,7 @@ function vocabulary(){
 
   const stats=round?roundStats(round):null;
   const retryOnly=!!stats&&!stats.mainUnanswered;
-  // 顶部面板与当前页签同口径：先看待学词，再看到期词
+  // 顶部面板与当前页签同口径：先看待学词，再看待复习词
   const scopeUnlearned=vocabTab==='mine'
     ?userCards.filter(c=>!favGroups().find(g=>g.id===(c.group||DEFAULT_GROUP))?.at).length
     :catalog.words.filter(w=>!inReview.has(normalizeTerm(w.term))).length;
@@ -849,7 +849,7 @@ document.addEventListener('click',async e=>{
       const ordered=[...all.filter(q=>q.set!=='go-0'),...all.filter(q=>q.set==='go-0')];
       const round=dailyQuestions(ordered,state);
       if(round.length)start(round,false,'daily');
-      else alert('今天没有到期错题或未做的新题。');
+      else alert('今天没有该复习的错题或未做的新题。');
       break;
     }
 
