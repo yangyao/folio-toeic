@@ -432,13 +432,16 @@ function vocabTools(q,showSuggestions){
     `<div class="term-suggestion"><div><b>${escape(entry.term)}</b><br>${escape(entry.meaning)}</div>${button('＋ 收藏','study-word:'+q.id+':'+index)}</div>`).join('')}</details>`:''}`;
 }
 
-function openWord(source,card){
+let wordTargetGroup=null;
+function openWord(source,card,group){
   editing=card?.id;
   wordSource=source || null;
+  wordTargetGroup=group||null;
   form.reset();
   form.elements.term.value=card?.term || (source?selectedTerm:'') || '';
   form.elements.meaning.value=card?.meaning || '';
-  document.querySelector('#word-title').textContent=card?'编辑词条':'添加词条';
+  const groupName=wordTargetGroup?favGroups().find(g=>g.id===wordTargetGroup)?.name:'';
+  document.querySelector('#word-title').textContent=card?'编辑词条':groupName?`添加词条到「${groupName}」`:'添加词条';
   document.querySelector('#word-error').textContent='';
   selectedTerm='';
   wordDialog.showModal();
@@ -455,7 +458,8 @@ form.onsubmit=e=>{
   }
   const existing=cards().find(c=>c.id===editing);
   if(existing)Object.assign(existing,{term,meaning});
-  else (state.vocabulary ||= []).push({id:newId(),kind:'word',term,meaning,source:wordSource,due:Date.now(),level:0,misses:0});
+  else (state.vocabulary ||= []).push({id:newId(),kind:'word',term,meaning,source:wordSource,group:wordTargetGroup||DEFAULT_GROUP,due:Date.now(),level:0,misses:0});
+  wordTargetGroup=null;
   save();wordDialog.close();
   if(page==='vocab')render();
 };
@@ -517,7 +521,7 @@ function vocabulary(){
     `<section class="panel"><b class="metric">${count}</b> ${label}<p class="muted">${info}</p><div>${inner}</div></section>`;
 
   // 分组 = 学习单元；主题分组与收藏分组共用同一模板
-  const groupView=(title,{total,learnedCards,unlearned=0,open=false,favorites=false,studied=false,current=false,studyAction,reviewAction})=>{
+  const groupView=(title,{total,learnedCards,unlearned=0,open=false,favorites=false,studied=false,current=false,groupId,studyAction,reviewAction})=>{
     const groupDue=learnedCards.filter(c=>c.due<=Date.now()).length;
     const learned=learnedCards.length;
     const nextDue=learnedCards.length?Math.min(...learnedCards.map(c=>c.due)):0;
@@ -525,11 +529,13 @@ function vocabulary(){
       ?new Date(nextDue).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}):'';
     const isCurrent=current&&!!round;
     const stats=isCurrent?roundStats(round):null;
-    const rest=`<p class="muted">全组词都在复习计划中，到期后会自动出现在待复习里。</p>`;
+    const rest=`<div class="row-actions">${button('再学一遍',studyAction)}${favorites?button('＋ 添加词汇','fav-add:'+groupId):''}</div><p class="muted">全组词都在复习计划中，到期后会自动出现在待复习里。</p>`;
+    const addBtn=favorites?button('＋ 添加词汇','fav-add:'+groupId):'';
+    const withAdd=part=>favorites?`<div class="row-actions">${part}${addBtn}</div>`:part;
     const inner=isCurrent?reviewProgress(round)+button('继续本轮','review','primary')
-      :total===0?'<p class="muted">这个分组还没有词条。</p>'
-      :favorites?!studied?button('学习本组',studyAction,'primary')
-        :groupDue>0?button('复习本组',reviewAction,'primary')
+      :total===0?withAdd('<p class="muted">这个分组还没有词条，从题目解析收藏，或手动添加。</p>')
+      :favorites?!studied?withAdd(button('学习本组',studyAction,'primary'))
+        :groupDue>0?withAdd(button('复习本组',reviewAction,'primary'))
         :rest
       :unlearned>0?button('学习本组',studyAction,'primary')
       :groupDue>0?button('复习本组',reviewAction,'primary')
@@ -559,7 +565,7 @@ function vocabulary(){
   const mineGroups=favGroups().map(g=>{
     const groupCards=userCards.filter(c=>(c.group||DEFAULT_GROUP)===g.id);
     return groupView(g.name,{total:groupCards.length,learnedCards:groupCards,favorites:true,studied:!!g.at,
-      open:g.id===DEFAULT_GROUP,current:roundFav===g.id,
+      open:g.id===DEFAULT_GROUP,current:roundFav===g.id,groupId:g.id,
       studyAction:'fav-study:'+g.id,reviewAction:'fav-review:'+g.id});
   }).join('');
 
@@ -878,6 +884,7 @@ document.addEventListener('click',async e=>{
       nextCard();
       break;
     }
+    case 'fav-add':openWord(null,null,value);break;
     case 'group-new':{
       const id=await openGroupDialog('create');
       if(id)render();
