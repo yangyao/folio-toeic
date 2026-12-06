@@ -521,36 +521,27 @@ function vocabulary(){
     `<section class="panel"><b class="metric">${count}</b> ${label}<p class="muted">${info}</p><div>${inner}</div></section>`;
 
   // 分组 = 学习单元；主题分组与收藏分组共用同一模板
-  const groupView=(title,{total,learnedCards,unlearned=0,open=false,favorites=false,studied=false,current=false,groupId,studyAction,reviewAction})=>{
-    const groupDue=learnedCards.filter(c=>c.due<=Date.now()).length;
+  const groupView=(title,{total,learnedCards,unlearned=0,open=false,favorites=false,studied=false,current=false,groupId,studyAction})=>{
     const learned=learnedCards.length;
-    const nextDue=learnedCards.length?Math.min(...learnedCards.map(c=>c.due)):0;
-    const nextDueText=nextDue>Date.now()
-      ?new Date(nextDue).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}):'';
     const isCurrent=current&&!!round;
     const stats=isCurrent?roundStats(round):null;
-    const rest=`<div class="row-actions">${button('再学一遍',studyAction,'primary')}${favorites?button('＋ 添加词汇','fav-add:'+groupId):''}</div><p class="muted">这组词都学过了，之后会自动回到待复习列表，也可以现在再过一遍。</p>`;
     const addBtn=favorites?button('＋ 添加词汇','fav-add:'+groupId):'';
     const withAdd=part=>favorites?`<div class="row-actions">${part}${addBtn}</div>`:part;
     const inner=isCurrent?reviewProgress(round)+button('继续本轮','review','primary')
       :total===0?withAdd('<p class="muted">这个分组还没有词条，从题目解析收藏，或手动添加。</p>')
       :favorites?!studied?withAdd(button('学习本组',studyAction,'primary'))
-        :groupDue>0?withAdd(button('复习本组',reviewAction,'primary'))
-        :rest
+        :withAdd(button('再学一遍',studyAction,'primary'))+'<p class="muted">想巩固记忆时，随时可以再过一遍。</p>'
       :unlearned>0?button('学习本组',studyAction,'primary')
-      :groupDue>0?button('复习本组',reviewAction,'primary')
-      :rest;
+      :button('再学一遍',studyAction,'primary');
     const retryOnly=isCurrent&&!stats.mainUnanswered;
-    const learning=!isCurrent&&!favorites&&unlearned>0;
     const favUnstudied=!isCurrent&&favorites&&!studied;
-    const atRest=!isCurrent&&total>0&&groupDue===0&&(favorites?studied:unlearned===0);
     const count=isCurrent?(retryOnly?stats.retryPending:stats.mainUnanswered)
-      :atRest?total:favUnstudied?total:learning?unlearned:groupDue;
+      :total===0?0:favUnstudied?total:unlearned>0?unlearned:total;
     const label=isCurrent?(retryOnly?'词待重练':'词待学')
-      :atRest?'词已学':favUnstudied||learning?'词待学':'词待复习';
+      :favUnstudied||unlearned>0?'词待学':'词已学';
     const info=isCurrent?'学习中 · 全组 '+total+' 词'
-      :favorites?`收藏分组 · 共 ${total} 词${atRest&&nextDueText?` · 下次复习 ${nextDueText}`:''}`
-      :`本组 · 已学 ${learned} / ${total} 词${learning&&groupDue?` · 待复习 ${groupDue} 词`:atRest&&nextDueText?` · 下次复习 ${nextDueText}`:''}`;;
+      :favorites?`收藏分组 · 共 ${total} 词`
+      :`本组 · 已学 ${learned} / ${total} 词`;
     return `<details class="vocab-topic"${open?' open':''}><summary><span>${escape(title)} · ${total} 词</span></summary>${studyPanel(count,label,info,inner)}</details>`;
   };
 
@@ -559,31 +550,30 @@ function vocabulary(){
     const groupCards=words.map(w=>inReview.get(normalizeTerm(w.term))).filter(Boolean);
     return groupView(t.title,{total:words.length,learnedCards:groupCards,unlearned:words.length-groupCards.length,
       current:!roundFav&&roundGroup===t.title,
-      studyAction:'toeic-study:'+encodeURIComponent(t.title),reviewAction:'toeic-review:'+encodeURIComponent(t.title)});
+      studyAction:'toeic-study:'+encodeURIComponent(t.title)});
   }).join('');
 
   const mineGroups=favGroups().map(g=>{
     const groupCards=userCards.filter(c=>(c.group||DEFAULT_GROUP)===g.id);
     return groupView(g.name,{total:groupCards.length,learnedCards:groupCards,favorites:true,studied:!!g.at,
       open:g.id===DEFAULT_GROUP,current:roundFav===g.id,groupId:g.id,
-      studyAction:'fav-study:'+g.id,reviewAction:'fav-review:'+g.id});
+      studyAction:'fav-study:'+g.id});
   }).join('');
 
   const mine=`<div class="vocab-tools">${button('＋ 新建分组','group-new')}</div>${mineGroups}`;
 
   const stats=round?roundStats(round):null;
   const retryOnly=!!stats&&!stats.mainUnanswered;
-  // 顶部面板与当前页签同口径：先看待学词，再看待复习词
+  // 顶部面板与当前页签同口径
   const scopeUnlearned=vocabTab==='mine'
     ?userCards.filter(c=>!favGroups().find(g=>g.id===(c.group||DEFAULT_GROUP))?.at).length
     :catalog.words.filter(w=>!inReview.has(normalizeTerm(w.term))).length;
-  const scopeDue=dueCards(vocabTab==='mine'?userCards:toeicCards).length;
   const scopeName=vocabTab==='mine'?'我的收藏':'核心词汇';
   const scopeTotal=vocabTab==='mine'?userCards.length:catalog.words.length;
   const topCount=round?(retryOnly?stats.retryPending:stats.mainUnanswered)
-    :scopeUnlearned>0?scopeUnlearned:scopeDue;
+    :scopeUnlearned>0?scopeUnlearned:scopeTotal-scopeUnlearned;
   const topLabel=round?(retryOnly?'词待重练':'词待学')
-    :scopeUnlearned>0?'词待学':'词待复习';
+    :scopeUnlearned>0?'词待学':'词已学';
   const topInfo=round?`学习中：${escape(roundGroup)}`
     :vocabTab==='mine'?`我的收藏 · 共 ${userCards.length} 词`
     :`核心词汇 · 已学 ${scopeTotal-scopeUnlearned} / ${scopeTotal} 词`;
