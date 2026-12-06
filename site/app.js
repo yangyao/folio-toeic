@@ -529,7 +529,7 @@ function vocabulary(){
       ?new Date(nextDue).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'}):'';
     const isCurrent=current&&!!round;
     const stats=isCurrent?roundStats(round):null;
-    const rest=`<div class="row-actions">${button('再学一遍',studyAction)}${favorites?button('＋ 添加词汇','fav-add:'+groupId):''}</div><p class="muted">全组词都在复习计划中，到期后会自动出现在待复习里。</p>`;
+    const rest=`<div class="row-actions">${button('再学一遍',studyAction,'primary')}${favorites?button('＋ 添加词汇','fav-add:'+groupId):''}</div><p class="muted">全组词都在复习计划中，到期后会自动出现在待复习里。</p>`;
     const addBtn=favorites?button('＋ 添加词汇','fav-add:'+groupId):'';
     const withAdd=part=>favorites?`<div class="row-actions">${part}${addBtn}</div>`:part;
     const inner=isCurrent?reviewProgress(round)+button('继续本轮','review','primary')
