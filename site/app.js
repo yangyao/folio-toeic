@@ -623,7 +623,8 @@ function reviewProgress(round,showGroup=false){
   const completed=main.filter(item=>item.correct!==undefined).length;
   const retryPending=round.queue.filter(item=>item.retry&&item.correct===undefined).length;
   return `<div class="review-progress">
-    <div class="review-progress-label"><b>本轮进度</b><span>${group?`学习中：${escape(group)} · `:''}首轮已答 ${completed} / ${main.length} 词${retryPending?` · 待重练 ${retryPending} 词`:''}</span></div>
+    ${group?`<div class="review-group">学习中：${escape(group)}</div>`:''}
+    <div class="review-progress-label"><b>本轮进度</b><span>首轮已答 ${completed} / ${main.length} 词${retryPending?` · 待重练 ${retryPending} 词`:''}</span></div>
     <div class="review-steps" aria-hidden="true">${main.map(item=>`<i class="${item.correct===undefined?'':item.correct?'passed':'missed'}"></i>`).join('')}</div>
   </div>`;
 }

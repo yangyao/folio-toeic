@@ -270,3 +270,6 @@ body[data-page="session"] #passage { max-height:min(50dvh, 520px); overflow-y:au
 .group-choices[hidden] { display:none; }
 #group-dialog label { display:block; margin:10px 0 0; font-size:14px; }
 #group-dialog input { display:block; width:100%; margin-top:6px; }
+
+.review-group { font-size:13px; letter-spacing:.02em; margin-bottom:6px; }
+.review-progress-label { flex-wrap:wrap; gap:4px 12px; }
