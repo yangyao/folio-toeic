@@ -528,9 +528,9 @@ function vocabulary(){
     const addBtn=favorites?button('＋ 添加词汇','fav-add:'+groupId):'';
     const withAdd=part=>favorites?`<div class="row-actions">${part}${addBtn}</div>`:part;
     const inner=isCurrent?reviewProgress(round)+button('继续本轮','review','primary')
-      :total===0?withAdd('<p class="muted">这个分组还没有词条，从题目解析收藏，或手动添加。</p>')
+      :total===0?withAdd('<p class="muted">这个分组还没有词条。</p>')
       :favorites?!studied?withAdd(button('学习本组',studyAction,'primary'))
-        :withAdd(button('再学一遍',studyAction,'primary'))+'<p class="muted">想巩固记忆时，随时可以再过一遍。</p>'
+        :withAdd(button('再学一遍',studyAction,'primary'))
       :unlearned>0?button('学习本组',studyAction,'primary')
       :button('再学一遍',studyAction,'primary');
     const retryOnly=isCurrent&&!stats.mainUnanswered;
@@ -562,6 +562,8 @@ function vocabulary(){
 
   const mine=`<div class="vocab-tools">${button('＋ 新建分组','group-new')}</div>${mineGroups}`;
 
+  const vocabSkeleton=()=>`<div class="vocab-skeleton" aria-hidden="true"><i class="sk sk-line"></i><i class="sk sk-row"></i><i class="sk sk-row"></i><i class="sk sk-row"></i><i class="sk sk-row"></i><i class="sk sk-row"></i></div>`;
+
   const stats=round?roundStats(round):null;
   const retryOnly=!!stats&&!stats.mainUnanswered;
   // 顶部面板与当前页签同口径
@@ -579,12 +581,12 @@ function vocabulary(){
     :`核心词汇 · 已学 ${scopeTotal-scopeUnlearned} / ${scopeTotal} 词`;
   const top=studyPanel(topCount,topLabel,topInfo,
     round?reviewProgress(round)+button('继续本轮','review','primary')
-         :'<p class="muted">展开下方分组，选择一组开始。</p>');
+         :'');
 
   return `<section class="setup">${top}
     <div class="vocab-card">
       <div class="vocab-tabs">${button('核心词汇 · 615','vocab-tab:core','vocab-tab'+(vocabTab==='core'?' active':''))}${button(`我的收藏 · ${userCards.length}`,'vocab-tab:mine','vocab-tab'+(vocabTab==='mine'?' active':''))}</div>
-      ${vocabTab==='mine'?mine:(catalog.words.length?topicGroups:'<p>题库加载中…</p>')}
+      ${vocabTab==='mine'?mine:(catalog.words.length?topicGroups:vocabSkeleton())}
     </div></section>`;
 }
 function wordPrompt(card){
