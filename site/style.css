@@ -282,3 +282,13 @@ body[data-page="session"] #passage { max-height:min(50dvh, 520px); overflow-y:au
 .review-progress-label { flex-wrap:wrap; gap:4px 12px; }
 
 .row-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+
+.vocab-skeleton { display:grid; gap:6px; padding:6px 0 10px; }
+
+/* 选项不使用悬停填充：光标停留会被误认为已选中 */
+.option:hover { background:#fffef8; border-color:#9aa892; }
+.review-card .option:hover { background:#fffef8; }
+
+#confirm-dialog { width:min(360px,90vw); border:1px solid var(--line); border-radius:12px; padding:24px; background:var(--paper); color:var(--ink); position:relative; }
+#confirm-dialog::backdrop { background:rgb(17 40 30 / .38); }
+#confirm-dialog h2 { margin:0 0 18px; padding-right:40px; font-size:18px; line-height:1.5; }

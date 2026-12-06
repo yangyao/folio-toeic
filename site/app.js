@@ -88,6 +88,20 @@ const cloud=cloudProgress(()=>state,(message,action)=>{
 const save=()=>cloud.save();
 const DEFAULT_GROUP='default';
 const groupDialog=document.querySelector('#group-dialog');
+const confirmDialog=document.querySelector('#confirm-dialog');
+const confirmForm=document.querySelector('#confirm-form');
+const confirmTitle=document.querySelector('#confirm-title');
+const confirmOk=document.querySelector('#confirm-ok');
+let confirmResolve=null;
+const askConfirm=(message,label='继续')=>new Promise(resolve=>{
+  confirmTitle.textContent=message;
+  confirmOk.textContent=label;
+  confirmResolve=resolve;
+  confirmDialog.showModal();
+});
+confirmForm.onsubmit=event=>{event.preventDefault();const r=confirmResolve;confirmResolve=null;confirmDialog.close();r?.(true);};
+document.querySelector('#confirm-close').onclick=()=>confirmDialog.close();
+confirmDialog.addEventListener('close',()=>{const r=confirmResolve;confirmResolve=null;r?.(false);});
 const groupForm=document.querySelector('#group-form');
 function favGroups(){
   if(!Array.isArray(state.wordGroups)||!state.wordGroups.length)state.wordGroups=[{id:DEFAULT_GROUP,name:'默认分组'}];
@@ -231,7 +245,7 @@ learnerForm.onsubmit=async event=>{
     if(!data.revision){
       let old;
       try{old=JSON.parse(localStorage.getItem('folio.progress.v1'));}catch{}
-      if(old?.latest && confirm('发现旧版本机记录。将它导入“'+name+'”的空白云端档案？')){
+      if(old?.latest && await askConfirm('发现旧版本机记录。将它导入“'+name+'”的空白云端档案？','导入')){
         data.state=old;imported=true;
       }
     }
@@ -244,7 +258,7 @@ learnerForm.onsubmit=async event=>{
 };
 syncButton.onclick=async()=>{
   if(!cloud.conflict){await cloud.flush();return;}
-  if(!confirm('放弃本页未保存的更改，读取最新云端进度？'))return;
+  if(!await askConfirm('放弃本页未保存的更改，读取最新云端进度？','读取云端'))return;
   syncButton.disabled=true;
   syncButton.classList.add('busy-button');
   try{const data=await cloud.open(cloud.name);activate(cloud.name,data);navigate('home');}
@@ -340,7 +354,7 @@ function library() {
 }
 async function start(pool,exam=false, mode=null) {
   if (!pool.length) return;
-  if(state.session && !confirm('开始新练习将取代尚未完成的进度。继续吗？')) return;
+  if(state.session && !await askConfirm('开始新练习将取代尚未完成的进度。')) return;
   const origin=page, learner=cloud.name;
   const version=++renderVersion;
   app.setAttribute('aria-busy','true');
@@ -835,7 +849,7 @@ document.addEventListener('click',async e=>{
   switch(action){
     case 'more-wrong':wrongLimit+=20;render();break;
     case 'edit':{const c=cards().find(c=>c.id===value);openWord(c.source,c);break;}
-    case 'remove':if(confirm('从词汇本中移除这张卡片？')){state.vocabulary=cards().filter(c=>c.id!==value);save();render();}break;
+    case 'remove':if(await askConfirm('从词汇本中移除这张卡片？','移除')){state.vocabulary=cards().filter(c=>c.id!==value);save();render();}break;
     case 'daily':{
       const ordered=[...all.filter(q=>q.set!=='go-0'),...all.filter(q=>q.set==='go-0')];
       const round=dailyQuestions(ordered,state);
@@ -846,7 +860,7 @@ document.addEventListener('click',async e=>{
 
     case 'vocab-tab':vocabTab=value;render();break;
     case 'toeic-review':{
-      if(hasUnfinishedVocabRound()&&!confirm('当前分组还没学完，开始新的分组会放弃当前进度。继续吗？'))break;
+      if(hasUnfinishedVocabRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
       const group=decodeURIComponent(value);
       const terms=new Set((toeic600?.words||[]).filter(x=>x.topic===group).map(x=>normalizeTerm(x.term)));
       const queue=dueCards(cards().filter(c=>c.kind==='word'&&c.src==='toeic600'&&terms.has(normalizeTerm(c.term))))
@@ -860,7 +874,7 @@ document.addEventListener('click',async e=>{
     }
     case 'fav-study':
     case 'fav-review':{
-      if(hasUnfinishedVocabRound()&&!confirm('当前分组还没学完，开始新的分组会放弃当前进度。继续吗？'))break;
+      if(hasUnfinishedVocabRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
       const group=favGroups().find(g=>g.id===value);
       if(!group)break;
       const pool=cards().filter(c=>c.kind==='word'&&c.src!=='toeic600'&&(c.group||DEFAULT_GROUP)===group.id);
@@ -882,7 +896,7 @@ document.addEventListener('click',async e=>{
       break;
     }
     case 'toeic-study':{
-      if(hasUnfinishedVocabRound()&&!confirm('当前分组还没学完，开始新的分组会放弃当前进度。继续吗？'))break;
+      if(hasUnfinishedVocabRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
       const topic=decodeURIComponent(value);
       const words=(toeic600?.words||[]).filter(x=>x.topic===topic);
       for(const w of words){
@@ -950,9 +964,9 @@ document.addEventListener('click',async e=>{
     case 'prev':s.i--;save();navigate('session');break;
     case 'next':
       if(s.phase==='listening' && s.i===99){
-        if(confirm('提交听力答案并开始阅读计时？'))enterReading(Date.now());
+        if(await askConfirm('提交听力答案并开始阅读计时？','提交听力'))enterReading(Date.now());
       }else if(s.i+1===s.ids.length){
-        if(!s.exam || confirm('确定交卷？未作答的题目将计为错题。'))finish();
+        if(!s.exam || await askConfirm('确定交卷？未作答的题目将计为错题。','交卷'))finish();
       }
       else{s.i++;save();navigate('session',true);}
       break;
