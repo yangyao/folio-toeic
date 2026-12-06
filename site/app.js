@@ -480,8 +480,8 @@ function dueLabel(time){
   if(time<=Date.now())return '待复习';
   return new Date(time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 复习';
 }
-function hasUnfinishedVocabRound(){
-  const r=state.wordReview;
+function hasUnfinishedRound(){
+  const r=state.wordReview||state.questionRound;
   return !!r&&r.queue.some(item=>item.correct===undefined);
 }
 function favoriteGroupOfRound(round){
@@ -494,6 +494,7 @@ function favoriteGroupOfRound(round){
 }
 function roundGroupName(round){
   if(!round)return '';
+  if(round.wrong)return round.group||'';
   const fav=favoriteGroupOfRound(round);
   if(fav)return favGroups().find(g=>g.id===fav)?.name||'默认分组';
   if(round.group&&round.group!=='我的收藏')return round.group;
@@ -630,6 +631,7 @@ function gradeReviewCard(card,correct){
   if(!item.retry){
     schedule(card,correct);
     if(!correct && card.kind==='word')reviewRound.queue.splice(reviewRound.index+3,0,{id:card.id,retry:true});
+    if(card.kind==='question' && reviewRound.wrong && correct)state.latest[card.source]=true;
   }
   save();
   render();
@@ -637,12 +639,13 @@ function gradeReviewCard(card,correct){
 }
 function reviewProgress(round,showGroup=false){
   const group=showGroup?roundGroupName(round):'';
+  const unit=round.wrong?'题':'词';
   const main=round.queue.filter(item=>!item.retry);
   const completed=main.filter(item=>item.correct!==undefined).length;
   const retryPending=round.queue.filter(item=>item.retry&&item.correct===undefined).length;
   return `<div class="review-progress">
     ${group?`<div class="review-group">学习中：${escape(group)}</div>`:''}
-    <div class="review-progress-label"><b>本轮进度</b><span>首轮已答 ${completed} / ${main.length} 词${retryPending?` · 待重练 ${retryPending} 词`:''}</span></div>
+    <div class="review-progress-label"><b>本轮进度</b><span>首轮已答 ${completed} / ${main.length} ${unit}${retryPending?` · 待重练 ${retryPending} ${unit}`:''}</span></div>
     <div class="review-steps" aria-hidden="true">${main.map(item=>`<i class="${item.correct===undefined?'':item.correct?'passed':'missed'}"></i>`).join('')}</div>
   </div>`;
 }
@@ -652,14 +655,17 @@ app.addEventListener('submit',event=>{
   gradeWord(event.target.elements.answer.value);
 });
 function reviewView(){
-  if(!reviewRound&&state.wordReview)reviewRound=state.wordReview;
+  if(!reviewRound){
+    if(state.wordReview)reviewRound=state.wordReview;
+    else if(state.questionRound)reviewRound=state.questionRound;
+  }
   const active=currentReviewItem();
   if(active&&!activeCard)activeCard=active.id;
   const card=cards().find(c=>c.id===activeCard);
   if(!card){
     const main=reviewRound.queue.filter(item=>!item.retry);
     const retries=reviewRound.queue.filter(item=>item.retry && item.correct);
-    return `<section class="setup"><h2>本轮复习完成</h2>${reviewProgress(reviewRound,true)}<p>首次答对 ${main.filter(item=>item.correct).length} / ${main.length} 词${retries.length?' · 重练答对 '+retries.length+' 词':''}</p>${button('返回词汇本','vocab','primary')}</section>`;
+    return `<section class="setup"><h2>本轮学习完成</h2>${reviewProgress(reviewRound,true)}<p>首次答对 ${main.filter(item=>item.correct).length} / ${main.length} 题${retries.length?' · 重练答对 '+retries.length+' 题':''}</p>${button(reviewRound.wrong?'返回错题本':'返回词汇本',reviewRound.wrong?'wrong':'vocab','primary')}</section>`;
   }
   const item=currentReviewItem();
   const q=byId.get(card.source);
@@ -679,7 +685,7 @@ function reviewView(){
     back=`<p class="review-verdict" role="status">${item.correct?'答对了':'正确答案'}</p><h2 class="english">${escape(card.term)}</h2><p>${escape(card.meaning)}</p>${context?`<p class="muted">${escape(context.original)}</p>`:''}${q?`<small>${sourceTitle(q)}</small>`:''}`;
   }
   const done=item.correct!==undefined;
-  return `<section class="setup">${button('← 词汇本','vocab','back-link')}
+  return `<section class="setup">${button(reviewRound.wrong?'← 错题本':'← 词汇本',reviewRound.wrong?'wrong':'vocab','back-link')}
     ${reviewProgress(reviewRound,true)}
     ${item.retry?'<p class="muted">重练错词</p>':''}
     <article class="panel review-card">${done?back:front}
@@ -703,7 +709,11 @@ function nextCard(){
   }
   activeCard=currentReviewItem()?.id;
   reviewPrompt=null;
-  if(!activeCard && state.wordReview){delete state.wordReview;save();}
+  if(!activeCard){
+    if(reviewRound?.wrong){delete state.questionRound;}
+    else if(state.wordReview){delete state.wordReview;}
+    save();
+  }
   navigate('review');
 }
 function repeatMiss(id){
@@ -734,9 +744,32 @@ function result() {
 let wrongLimit=20;
 function wrongView(){
   const list=wrong().map(q=>byId.get(q.id));
-  return `<h2>错题本</h2><div class="panel"><div class="metric">${list.length}</div><p>待复习</p>${list.length?button('重练错题','retry','primary'):button('补充练习','bank')}</div>
-    ${list.slice(0,wrongLimit).map(q=>`<details class="vocab-row"><summary>${sourceTitle(q)}</summary><p>${escape(q.stem)}</p><p>正确答案 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${vocabTools(q,true)}</details>`).join('')}
-    ${list.length>wrongLimit?button('显示更多','more-wrong'):''}`;
+  const round=state.questionRound&&state.questionRound.queue.some(item=>item.correct===undefined)?state.questionRound:null;
+  const bySource=new Map();
+  for(const q of list){
+    if(!bySource.has(q.set))bySource.set(q.set,[]);
+    bySource.get(q.set).push(q);
+  }
+  const studyPanel=(count,label,info,inner)=>
+    `<section class="panel"><b class="metric">${count}</b> ${label}<p class="muted">${info}</p><div>${inner}</div></section>`;
+  const groups=[...bySource.entries()].map(([setId,qs])=>{
+    const name=bank.sets[setId];
+    const isCurrent=!!round&&round.group===name;
+    const inner=isCurrent
+      ?reviewProgress(round)+button('继续本轮','review','primary')
+      :button('学习本组','wrong-study:'+setId,'primary');
+    const count=isCurrent?round.queue.filter(item=>item.correct===undefined).length:qs.length;
+    const label=isCurrent?'题待学':'题待学';
+    const info=isCurrent?'学习中 · 全组 '+qs.length+' 题':`错题 · 共 ${qs.length} 题`;
+    const rows=qs.map(q=>`<details class="vocab-row"><summary>${sourceTitle(q)}</summary><p>${escape(q.stem)}</p><p>正确答案 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${vocabTools(q,true)}</details>`).join('');
+    return `<details class="vocab-topic"${isCurrent?' open':''}><summary><span>${escape(name)} · ${qs.length} 题</span></summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
+  }).join('');
+  const top=round
+    ?studyPanel(round.queue.filter(item=>item.correct===undefined).length,'题待学',
+      `学习中：${escape(round.group)}`,reviewProgress(round)+button('继续本轮','review','primary'))
+    :studyPanel(list.length,'题待学',`错题本 · 共 ${list.length} 题`,'');
+  return `<section class="setup">${top}
+    <div class="vocab-card">${groups.length?groups:'<p class="muted">错题本现在是空的。</p>'}</div></section>`;
 }
 function tick(){
   const s=state.session;
@@ -757,7 +790,7 @@ function detailsForPage(){
     const card=cards().find(c=>c.id===activeCard);
     return card?.kind==='question' || (card?.level>0 && !sentenceWithTerm(card.term,card.context))?[card.source]:[];
   }
-  if(page==='wrong')return wrong().slice(0,wrongLimit).map(q=>q.id);
+  if(page==='wrong')return wrong().map(q=>q.id);
   if(page==='result')return state.last.ids;
   return [];
 }
@@ -820,7 +853,7 @@ function applyRoute(){
   if(to==='brief'&&papers.some(([id])=>id===arg1)){paper=arg1;if(arg2)scope=arg2;}
   if(to==='session'&&!state.session)to='home';
   if(to==='result'&&!state.last)to='home';
-  if(to==='review'&&!state.wordReview)to='vocab';
+  if(to==='review'&&!state.wordReview&&!state.questionRound)to='home';
   navigate(to);
 }
 window.addEventListener('hashchange',()=>{if(suppressRoute)suppressRoute=false;else applyRoute();});
@@ -847,7 +880,6 @@ document.addEventListener('click',async e=>{
   const s=state.session;
   if(s?.exam && s.end<=Date.now()){tick();return;}
   switch(action){
-    case 'more-wrong':wrongLimit+=20;render();break;
     case 'edit':{const c=cards().find(c=>c.id===value);openWord(c.source,c);break;}
     case 'remove':if(await askConfirm('从词汇本中移除这张卡片？','移除')){state.vocabulary=cards().filter(c=>c.id!==value);save();render();}break;
     case 'daily':{
@@ -860,12 +892,13 @@ document.addEventListener('click',async e=>{
 
     case 'vocab-tab':vocabTab=value;render();break;
     case 'toeic-review':{
-      if(hasUnfinishedVocabRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
+      if(hasUnfinishedRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
       const group=decodeURIComponent(value);
       const terms=new Set((toeic600?.words||[]).filter(x=>x.topic===group).map(x=>normalizeTerm(x.term)));
       const queue=dueCards(cards().filter(c=>c.kind==='word'&&c.src==='toeic600'&&terms.has(normalizeTerm(c.term))))
         .sort((a,b)=>a.due-b.due).map(c=>({id:c.id}));
       if(!queue.length){render();break;}
+      delete state.questionRound;
       reviewRound={queue,index:0,group};
       state.wordReview=reviewRound;
       save();
@@ -874,7 +907,7 @@ document.addEventListener('click',async e=>{
     }
     case 'fav-study':
     case 'fav-review':{
-      if(hasUnfinishedVocabRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
+      if(hasUnfinishedRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
       const group=favGroups().find(g=>g.id===value);
       if(!group)break;
       const pool=cards().filter(c=>c.kind==='word'&&c.src!=='toeic600'&&(c.group||DEFAULT_GROUP)===group.id);
@@ -896,7 +929,7 @@ document.addEventListener('click',async e=>{
       break;
     }
     case 'toeic-study':{
-      if(hasUnfinishedVocabRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
+      if(hasUnfinishedRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
       const topic=decodeURIComponent(value);
       const words=(toeic600?.words||[]).filter(x=>x.topic===topic);
       for(const w of words){
@@ -907,6 +940,7 @@ document.addEventListener('click',async e=>{
       }
       save();
       const ids=cards().filter(c=>c.src==='toeic600'&&words.some(w=>normalizeTerm(w.term)===normalizeTerm(c.term))).map(c=>c.id);
+      delete state.questionRound;
       reviewRound={queue:ids.map(id=>({id})),index:0,group:topic};
       state.wordReview=reviewRound;
       save();
@@ -924,8 +958,11 @@ document.addEventListener('click',async e=>{
       if(addStudyWord(entry,q.id,q.stem,gid))save();
       b.textContent='已收藏';b.disabled=true;break;
     }
-    case 'review':void startReview();break;
-    case 'review-next':reviewRound.index++;nextCard();if(state.wordReview)save();break;
+    case 'review':{
+      if(!reviewRound&&state.questionRound){reviewRound=state.questionRound;nextCard();break;}
+      void startReview();break;
+    }
+    case 'review-next':reviewRound.index++;nextCard();if(state.wordReview||state.questionRound)save();break;
     case 'word-answer':gradeWord(Number(value),true);break;
     case 'word-skip':gradeWord(null);break;
     case 'recall':{
@@ -941,7 +978,23 @@ document.addEventListener('click',async e=>{
     case 'paper':paper=value;scope='full';navigate('brief');break;
     case 'begin':start(paperPool(),true,scope);break;
     case 'resume':navigate('session');break;
-    case 'retry':start(wrong(),false,'retry');break;
+    case 'wrong-study':{
+      if(hasUnfinishedRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
+      const setId=value;
+      const ids=wrong().filter(q=>q.set===setId).map(q=>q.id);
+      if(!ids.length)break;
+      const roundCards=ids.map(id=>{
+        let c=cards().find(c=>c.kind==='question'&&c.source===id);
+        if(!c){c={id:newId(),kind:'question',source:id,due:Date.now(),level:0,misses:0};(state.vocabulary||=[]).push(c);}
+        return c;
+      });
+      delete state.wordReview;
+      reviewRound={queue:roundCards.map(c=>({id:c.id})),index:0,group:bank.sets[setId],wrong:true};
+      state.questionRound={queue:reviewRound.queue,index:0,group:reviewRound.group,wrong:true};
+      save();
+      nextCard();
+      break;
+    }
     case 'practice':start(filtered());break;
     case 'answer':{
       const id=s.ids[s.i];s.answers[id]=value;
