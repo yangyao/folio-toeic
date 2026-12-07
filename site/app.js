@@ -417,7 +417,7 @@ function sessionView() {
 const cards = () => state.vocabulary || [];
 const wrongWords = () => cards().filter(c=>c.kind==='word' && (c.wrong || (!Object.hasOwn(c,'wrong') && c.misses>0)));
 const roundUnit = round => round?.wordWrong ? '词' : round?.wrong ? '题' : '词';
-const groupSummary = (title,meta,progress) => `<span class="group-label"><span>${escape(title)} · ${meta}</span>${progress}<i class="group-divider"></i><span class="group-toggle" aria-hidden="true"></span></span>`;
+const groupSummary = (title,meta,progress) => `<span class="group-label"><span>${escape(title)} · ${meta}</span>${progress}<i class="group-divider"></i></span>`;
 
 let toeic600=null, vocabTab='core';
 const loadToeic600=async()=>{
