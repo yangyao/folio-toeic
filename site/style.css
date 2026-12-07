@@ -261,8 +261,12 @@ body[data-page="session"] #passage { max-height:min(50dvh, 520px); overflow-y:au
 .vocab-topics { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
 .vocab-topics button { min-height:32px; padding:4px 12px; border:1px solid var(--line); border-radius:999px; font-size:14px; }
 .vocab-topics button[aria-pressed=true] { background:var(--ink); color:var(--lime); }
-.vocab-topic > summary { color:#516759; }
-.group-label { flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
+.vocab-topic > summary { color:#516759; position:relative; padding-right:52px; }
+.vocab-topic > summary::before { content:''; position:absolute; right:6px; top:50%; transform:translateY(-50%); width:36px; height:36px; border-radius:8px; background:#eef0e6; }
+.vocab-topic > summary:hover::before { background:#e5e8d8; }
+.vocab-topic > summary::after { position:absolute; right:20px; top:50%; margin:0; transform:translateY(calc(-50% - 1px)) rotate(45deg); }
+.vocab-topic[open] > summary::after { margin:0; transform:translateY(calc(-50% - 1px)) rotate(-135deg); }
+.group-label { flex:1; display:flex; flex-direction:column; justify-content:center; gap:6px; min-width:0; }
 .group-progress { display:block; width:100%; height:5px; border-radius:999px; background:#e3e6d9; overflow:hidden; }
 .group-progress b { display:block; width:0; height:100%; border-radius:999px; background:var(--ink); }
 .group-progress b.w1 { width:10%; } .group-progress b.w2 { width:20%; } .group-progress b.w3 { width:30%; }
