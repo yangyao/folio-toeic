@@ -753,8 +753,12 @@ function wrongView(){
   }
   const studyPanel=(count,label,info,inner)=>
     `<section class="panel"><b class="metric">${count}</b> ${label}<p class="muted">${info}</p><div>${inner}</div></section>`;
+  const progressBar=(cleared,total,name)=>total?`<i class="group-progress" role="progressbar" aria-label="${escape(name)} · 已清 ${cleared} / ${total}" aria-valuenow="${cleared}" aria-valuemin="0" aria-valuemax="${total}" title="已清 ${cleared} / ${total}"><b class="w${Math.min(10,Math.round(cleared/total*10))}"></b></i>`:'';
+  let clearedTotal=0;
   const questionGroups=[...bySource.entries()].map(([setId,qs])=>{
     const name=bank.sets[setId];
+    const cleared=all.filter(q=>q.set===setId && state.latest[q.id]===true && state.questionReview?.[q.id]?.misses>0).length;
+    clearedTotal+=cleared;
     const isCurrent=!!round&&round.group===name;
     const inner=isCurrent
       ?reviewProgress(round)+button('继续本轮','review','primary')
@@ -763,10 +767,12 @@ function wrongView(){
     const label=isCurrent?`${roundUnit(round)}待学`:'题待学';
     const info=isCurrent?`学习中 · 全组 ${qs.length} 题`:`错题 · 共 ${qs.length} 题`;
     const rows=qs.map(q=>`<details class="vocab-row"><summary>${sourceTitle(q)}</summary><p>${escape(q.stem)}</p><p>正确答案 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${vocabTools(q,true)}</details>`).join('');
-    return `<details class="vocab-topic"${isCurrent?' open':''}><summary><span>${escape(name)} · ${qs.length} 题</span></summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
+    return `<details class="vocab-topic"${isCurrent?' open':''}><summary><span class="group-label"><span>${escape(name)} · ${qs.length} 题</span>${progressBar(cleared,cleared+qs.length,name)}</span></summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
   }).join('');
+  const clearedWords=cards().filter(c=>c.kind==='word' && c.wrong===false && c.misses>0).length;
   const wordGroup=words.length?(()=>{
     const name='错词';
+    clearedTotal+=clearedWords;
     const isCurrent=!!round&&round.group===name;
     const inner=isCurrent
       ?reviewProgress(round)+button('继续本轮','review','primary')
@@ -775,12 +781,12 @@ function wrongView(){
     const label=isCurrent?`${roundUnit(round)}待学`:'词待学';
     const info=isCurrent?`学习中 · 全组 ${words.length} 词`:`错词 · 共 ${words.length} 词`;
     const rows=words.map(c=>`<details class="vocab-row"><summary>${cardName(c)}</summary><p>${escape(c.meaning)}</p>${c.context?`<p class="muted">${escape(c.context)}</p>`:''}</details>`).join('');
-    return `<details class="vocab-topic"${isCurrent?' open':''}><summary><span>${escape(name)} · ${words.length} 词</span></summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
+    return `<details class="vocab-topic"${isCurrent?' open':''}><summary><span class="group-label"><span>${escape(name)} · ${words.length} 词</span>${progressBar(clearedWords,clearedWords+words.length,name)}</span></summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
   })():'';
   const top=round
     ?studyPanel(round.queue.filter(item=>item.correct===undefined).length,`${roundUnit(round)}待学`,
       `学习中：${escape(round.group)}`,reviewProgress(round)+button('继续本轮','review','primary'))
-    :studyPanel(list.length,'项待学',`错题本 · ${questions.length} 题 + ${words.length} 词`,'');
+    :studyPanel(list.length,'项待学',`错题本 · 已清 ${clearedTotal} / ${clearedTotal+list.length}`,'');
   return `<section class="setup">${top}
     <div class="vocab-card">${questionGroups+wordGroup||'<p class="muted">错题本现在是空的。</p>'}</div></section>`;
 }
