@@ -417,6 +417,7 @@ function sessionView() {
 const cards = () => state.vocabulary || [];
 const wrongWords = () => cards().filter(c=>c.kind==='word' && (c.wrong || (!Object.hasOwn(c,'wrong') && c.misses>0)));
 const roundUnit = round => round?.wordWrong ? '词' : round?.wrong ? '题' : '词';
+const groupSummary = (title,meta,progress) => `<span class="group-label"><span>${escape(title)} · ${meta}</span>${progress}<i class="group-divider"></i><span class="group-toggle" aria-hidden="true"></span></span>`;
 
 let toeic600=null, vocabTab='core';
 const loadToeic600=async()=>{
@@ -552,7 +553,7 @@ function vocabulary(){
     const label=isCurrent?(retryOnly?'词待重练':'词待学'):unlearned>0?'词待学':'词已学';
     const info=isCurrent?`学习中 · 全组 ${total} 词`:`本组 · 已学 ${learned} / ${total} 词`;
     const progress=total?`<i class="group-progress" role="progressbar" aria-label="已学 ${learned} / ${total} 词" aria-valuenow="${learned}" aria-valuemin="0" aria-valuemax="${total}" title="已学 ${learned} / ${total} 词"><b class="w${Math.min(10,Math.round(learned/total*10))}"></b></i>`:'';
-    return `<details class="vocab-topic"${open?' open':''}><summary><span class="group-label"><span>${escape(title)} · ${total} 词</span>${progress}</span></summary>${studyPanel(count,label,info,inner)}</details>`;
+    return `<details class="vocab-topic"${open?' open':''}><summary>${groupSummary(title,`${total} 词`,progress)}</summary>${studyPanel(count,label,info,inner)}</details>`;
   };
 
   // 学过 = 在学习轮次里答过（答对或答错都算），主题组与收藏组同一口径
@@ -767,7 +768,7 @@ function wrongView(){
     const label=isCurrent?`${roundUnit(round)}待学`:'题待学';
     const info=isCurrent?`学习中 · 全组 ${qs.length} 题`:`错题 · 共 ${qs.length} 题`;
     const rows=qs.map(q=>`<details class="vocab-row"><summary>${sourceTitle(q)}</summary><p>${escape(q.stem)}</p><p>正确答案 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${vocabTools(q,true)}</details>`).join('');
-    return `<details class="vocab-topic"${isCurrent?' open':''}><summary><span class="group-label"><span>${escape(name)} · ${qs.length} 题</span>${progressBar(cleared,cleared+qs.length,name)}</span></summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
+    return `<details class="vocab-topic"${isCurrent?' open':''}><summary>${groupSummary(name,`${qs.length} 题`,progressBar(cleared,cleared+qs.length,name))}</summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
   }).join('');
   const clearedWords=cards().filter(c=>c.kind==='word' && c.wrong===false && c.misses>0).length;
   const wordGroup=words.length?(()=>{
@@ -781,7 +782,7 @@ function wrongView(){
     const label=isCurrent?`${roundUnit(round)}待学`:'词待学';
     const info=isCurrent?`学习中 · 全组 ${words.length} 词`:`错词 · 共 ${words.length} 词`;
     const rows=words.map(c=>`<details class="vocab-row"><summary>${cardName(c)}</summary><p>${escape(c.meaning)}</p>${c.context?`<p class="muted">${escape(c.context)}</p>`:''}</details>`).join('');
-    return `<details class="vocab-topic"${isCurrent?' open':''}><summary><span class="group-label"><span>${escape(name)} · ${words.length} 词</span>${progressBar(clearedWords,clearedWords+words.length,name)}</span></summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
+    return `<details class="vocab-topic"${isCurrent?' open':''}><summary>${groupSummary(name,`${words.length} 词`,progressBar(clearedWords,clearedWords+words.length,name))}</summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
   })():'';
   const top=round
     ?studyPanel(round.queue.filter(item=>item.correct===undefined).length,`${roundUnit(round)}待学`,
