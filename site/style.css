@@ -262,6 +262,13 @@ body[data-page="session"] #passage { max-height:min(50dvh, 520px); overflow-y:au
 .vocab-topics button { min-height:32px; padding:4px 12px; border:1px solid var(--line); border-radius:999px; font-size:14px; }
 .vocab-topics button[aria-pressed=true] { background:var(--ink); color:var(--lime); }
 .vocab-topic > summary { color:#516759; }
+.group-label { flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
+.group-progress { display:block; width:100%; height:5px; border-radius:999px; background:#e3e6d9; overflow:hidden; }
+.group-progress b { display:block; width:0; height:100%; border-radius:999px; background:var(--ink); }
+.group-progress b.w1 { width:10%; } .group-progress b.w2 { width:20%; } .group-progress b.w3 { width:30%; }
+.group-progress b.w4 { width:40%; } .group-progress b.w5 { width:50%; } .group-progress b.w6 { width:60%; }
+.group-progress b.w7 { width:70%; } .group-progress b.w8 { width:80%; } .group-progress b.w9 { width:90%; }
+.group-progress b.w10 { width:100%; }
 
 .vocab-topic > .panel { margin: 4px 0 16px; }
 .vocab-topic > .panel .metric { font-size: 40px; }
