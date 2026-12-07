@@ -311,7 +311,15 @@ function home() {
   const next = papers.find(([id])=>!latest[id]) || papers[0];
   const active = state.session;
   const title = active ? bank.sets[byId.get(active.ids[0]).set] : next[1];
-  const list = papers.map(([id,name]) => `<button class="set" data-action="paper:${id}"><b>${escape(name)}</b><span>${latest[id] ? '最近成绩 '+Number(latest[id].score)+'/200' : '200 题 · 120 分钟'}　→</span></button>`).join('');
+  const list = papers.map(([id,name]) => {
+    const rows = all.filter(q=>q.set===id);
+    const answered = rows.filter(q=>Object.hasOwn(state.latest,q.id)).length;
+    const correct = rows.filter(q=>state.latest[q.id]===true).length;
+    const meta = latest[id] ? '最近成绩 '+Number(latest[id].score)+'/200' : '200 题 · 120 分钟';
+    const bar = answered ? `<i class="group-progress" role="progressbar" aria-label="已答 ${answered} / 200 · 答对 ${correct}" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="200" title="已答 ${answered} / 200 · 答对 ${correct}"><b class="w${Math.min(10,Math.round(answered/200*10))}"></b></i>` : '';
+    const stat = answered ? `<span class="answered">已答 ${answered}/200 · 答对 ${correct}</span>` : '';
+    return `<button class="set" data-action="paper:${id}"><span class="set-label"><span class="set-name"><b>${escape(name)}</b>${stat}</span>${bar}</span><span>${meta}　→</span></button>`;
+  }).join('');
   return `<section class="hero"><div class="art" aria-hidden="true"></div><div class="eyebrow">${active?'进行中':'模拟考试'}</div><h1>${escape(title)}</h1><p>${active ? '第 '+(Number(active.i)+1)+' / '+active.ids.length+' 题' : '完整模考 · 听力 45 分钟，阅读 75 分钟'}</p>${active?button('继续作答　→','resume','primary'):button('选择考试范围　→','paper:'+next[0],'primary')}</section>${journalCard()}<section class="panel"><div class="heading"><h2>选择模拟试卷</h2><small>${papers.length} 份完整试卷</small></div>${list}</section>`;
 }
 function segments(label,group,items,current) {
