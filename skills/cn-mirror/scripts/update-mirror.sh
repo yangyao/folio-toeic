@@ -29,7 +29,7 @@ health(){
   local port=$1 attempt
   for attempt in {1..12}; do
     if curl -fsS --max-time 4 "http://127.0.0.1:$port/" -o /dev/null &&
-       curl -fsS --range 0-100 --max-time 5 "http://127.0.0.1:$port/data/bank.json" -o /dev/null &&
+       curl -fsS --range 0-100 --max-time 5 "http://127.0.0.1:$port/data/catalog.json" -o /dev/null &&
        [[ $(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/api/learner") == 400 ]]; then
       return 0
     fi
