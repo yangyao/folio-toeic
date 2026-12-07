@@ -44,6 +44,7 @@ SSH 到别的机器重复上述步骤。注意用户名可能不是本机用户�
 2. 报 `ENOENT: wrangler.production.jsonc`：该配置是 gitignored 的机器私有文件，从受信任的来源拷回仓库根目录（deploy 脚本依赖该路径）。
 3. 报需要 `CLOUDFLARE_API_TOKEN`：本机没有 wrangler 登录。凭据在用户级配置（macOS 为 `~/Library/Preferences/.wrangler/config/default.toml`），可从已登录的机器复制过来；之后 `npx wrangler whoami` 应显示账号。**不要把 token 内容写进仓库或聊天记录。**
 4. GitHub push 报 `Error in the HTTP2 framing layer`：用 `git -c http.version=HTTP/1.1 push`。
+5. HTTPS 凭据在无界面 shell 读不到（macOS keychain `-25308`），或 22 端口被挡时，改用 GitHub 官方的 SSH over 443：在 `~/.ssh/config` 配 `Host github.com → HostName ssh.github.com / Port 443`，把公钥加到 GitHub，`ssh -T git@github.com` 验证，再把 remote 改成 `git@github.com:<owner>/<repo>.git`。这样不依赖 HTTPS token 或第三方镜像。
 5. 发布后回归：线上 `version.txt` 与 commit 一致，`app.js` 含新代码特征串。
 
 ## 安全约束
