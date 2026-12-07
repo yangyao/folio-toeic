@@ -200,13 +200,15 @@ function activate(name,data){
   normalizeFavoriteGroups();
   normalizeFavoriteRound();
 }
+// 内置词库来源：核心词汇（toeic600）与核心词组（phrases）；这两类卡片不入收藏分组
+const BUILTIN_SRCS=new Set(['toeic600','phrases']);
 // 旧数据没有分组：收藏词统一归入「默认分组」
 function normalizeFavoriteGroups(){
   let changed=false;
   if(!Array.isArray(state.wordGroups)||!state.wordGroups.length){state.wordGroups=[{id:DEFAULT_GROUP,name:'默认分组'}];changed=true;}
   const ids=new Set(state.wordGroups.map(g=>g.id));
   for(const c of state.vocabulary||[]){
-    if(c.kind==='word'&&c.src!=='toeic600'&&!ids.has(c.group)){c.group=DEFAULT_GROUP;changed=true;}
+    if(c.kind==='word'&&!BUILTIN_SRCS.has(c.src)&&!ids.has(c.group)){c.group=DEFAULT_GROUP;changed=true;}
   }
   if(changed)save();
 }
@@ -223,7 +225,7 @@ function normalizeFavoriteRound(){
   if(!round.queue.some(item=>item.correct===undefined)){delete state.wordReview;save();return;}
   if(round.scope==='due'){if(changed)save();return;}
   const ids=new Set(round.queue.map(item=>item.id));
-  const missing=cards().filter(c=>c.kind==='word'&&c.src!=='toeic600'&&(c.group||DEFAULT_GROUP)===fav&&!ids.has(c.id));
+  const missing=cards().filter(c=>c.kind==='word'&&!BUILTIN_SRCS.has(c.src)&&(c.group||DEFAULT_GROUP)===fav&&!ids.has(c.id));
   if(missing.length){round.queue.push(...missing.map(c=>({id:c.id})));changed=true;}
   if(changed)save();
 }
@@ -424,15 +426,30 @@ function sessionView() {
 }
 const cards = () => state.vocabulary || [];
 const wrongWords = () => cards().filter(c=>c.kind==='word' && (c.wrong || (!Object.hasOwn(c,'wrong') && c.misses>0)));
-const roundUnit = round => round?.wordWrong ? '词' : round?.wrong ? '题' : '词';
+const roundUnit = round => {
+  if(round?.wordWrong)return '词';
+  if(round?.wrong)return '题';
+  const srcs=new Set((round?.queue||[]).map(item=>cards().find(c=>c.id===item.id)?.src));
+  return srcs.size===1&&srcs.has('phrases')?'词组':'词';
+};
 const groupSummary = (title,meta,progress) => `<span class="group-label"><span>${escape(title)} · ${meta}</span>${progress}<i class="group-divider"></i></span>`;
 
-let toeic600=null, vocabTab='core';
-const loadToeic600=async()=>{
-  if(toeic600)return;
-  try{toeic600=await (await fetch('data/toeic600.json',{signal:AbortSignal.timeout(20000)})).json();}
-  catch{toeic600={topics:[],words:[]};}
+// 内置词库目录：核心词汇 + 核心词组；同一套主题分组模板与整组学习轮次
+const CATALOGS={
+  core:{src:'toeic600',file:'data/toeic600.json',label:'核心词汇',unit:'词',data:null},
+  phrases:{src:'phrases',file:'data/phrases.json',label:'核心词组',unit:'词组',data:null},
 };
+let vocabTab='core';
+const loadCatalog=async key=>{
+  const cat=CATALOGS[key];
+  if(cat.data)return;
+  try{cat.data=await (await fetch(cat.file,{signal:AbortSignal.timeout(20000)})).json();}
+  catch{cat.data={topics:[],words:[]};}
+};
+const catalogBySrc=src=>Object.values(CATALOGS).find(c=>c.src===src);
+const builtinWords=()=>Object.values(CATALOGS).flatMap(c=>c.data?.words||[]);
+const topicOfTerm=()=>{const m=new Map();for(const w of builtinWords())m.set(normalizeTerm(w.term),w.topic);return m;};
+const toeic600Loaded=()=>Object.values(CATALOGS).every(c=>c.data);
 const sourceTitle = q => escape(bank.sets[q.set])+' · Part '+q.p+' · 第 '+q.n+' 题';
 const cardName = c => c.kind==='question' ? sourceTitle(byId.get(c.source)) : escape(c.term);
 let reviewRound=null, reviewPrompt=null;
@@ -499,7 +516,7 @@ function favoriteGroupOfRound(round){
   if(!round)return '';
   if(round.fav&&favGroups().some(g=>g.id===round.fav))return round.fav;
   const queueCards=(round.queue||[]).map(item=>cards().find(c=>c.id===item.id)).filter(Boolean);
-  if(!queueCards.length||queueCards.some(c=>c.src==='toeic600'))return '';
+  if(!queueCards.length||queueCards.some(c=>BUILTIN_SRCS.has(c.src)))return '';
   const ids=new Set(queueCards.map(c=>c.group||DEFAULT_GROUP));
   return ids.size===1?[...ids][0]:'';
 }
@@ -509,26 +526,27 @@ function roundGroupName(round){
   const fav=favoriteGroupOfRound(round);
   if(fav)return favGroups().find(g=>g.id===fav)?.name||'默认分组';
   if(round.group&&round.group!=='我的收藏')return round.group;
-  const topicOfTerm=new Map((toeic600?.words||[]).map(w=>[normalizeTerm(w.term),w.topic]));
+  const topicMap=topicOfTerm();
   const queueCards=(round.queue||[]).map(item=>cards().find(c=>c.id===item.id)).filter(Boolean);
   const counts=new Map();
   for(const c of queueCards){
-    const topic=c.topic||(c.src==='toeic600'?topicOfTerm.get(normalizeTerm(c.term)):null);
+    const topic=c.topic||(BUILTIN_SRCS.has(c.src)?topicMap.get(normalizeTerm(c.term)):null);
     if(topic)counts.set(topic,(counts.get(topic)||0)+1);
   }
   const best=[...counts].sort((a,b)=>b[1]-a[1])[0];
-  const toeic=queueCards.filter(c=>c.src==='toeic600').length;
-  return best&&toeic===queueCards.length&&best[1]>=queueCards.length/2?best[0]:'我的收藏';
+  const builtin=queueCards.filter(c=>BUILTIN_SRCS.has(c.src)).length;
+  return best&&builtin===queueCards.length&&best[1]>=queueCards.length/2?best[0]:'我的收藏';
 }
 function vocabulary(){
   normalizeFavoriteGroups();
-  if(state.wordReview&&!state.wordReview.group&&toeic600)state.wordReview.group=roundGroupName(state.wordReview);
+  if(state.wordReview&&!state.wordReview.group&&toeic600Loaded())state.wordReview.group=roundGroupName(state.wordReview);
   normalizeFavoriteRound();
   const wordCards=cards().filter(c=>c.kind==='word');
-  const toeicCards=wordCards.filter(c=>c.src==='toeic600');
-  const userCards=wordCards.filter(c=>c.src!=='toeic600');
-  const catalog=toeic600||{topics:[],words:[]};
-  const inReview=new Map(toeicCards.map(c=>[normalizeTerm(c.term),c]));
+  const builtinCards=wordCards.filter(c=>BUILTIN_SRCS.has(c.src));
+  const userCards=wordCards.filter(c=>!BUILTIN_SRCS.has(c.src));
+  const cat=CATALOGS[vocabTab]||CATALOGS.core;
+  const catalog=cat.data||{topics:[],words:[]};
+  const inReview=new Map(builtinCards.map(c=>[c.src+'|'+normalizeTerm(c.term),c]));
   const candidate=state.wordReview;
   const round=candidate&&candidate.queue.some(item=>item.correct===undefined)?candidate:null;
   const roundFav=favoriteGroupOfRound(round);
@@ -546,7 +564,7 @@ function vocabulary(){
     `<section class="panel"><b class="metric">${count}</b> ${label}<p class="muted">${info}</p><div>${inner}</div></section>`;
 
   // 分组 = 学习单元；主题分组与收藏分组共用同一模板
-  const groupView=(title,{total,learned,open=false,current=false,groupId,studyAction})=>{
+  const groupView=(title,unit,{total,learned,open=false,current=false,groupId,studyAction})=>{
     const unlearned=total-learned;
     const isCurrent=current&&!!round;
     const stats=isCurrent?roundStats(round):null;
@@ -558,27 +576,28 @@ function vocabulary(){
       :withAdd(button('再学一遍',studyAction,'primary'));
     const retryOnly=isCurrent&&!stats.mainUnanswered;
     const count=isCurrent?(retryOnly?stats.retryPending:stats.mainUnanswered):unlearned>0?unlearned:total;
-    const label=isCurrent?(retryOnly?'词待重练':'词待学'):unlearned>0?'词待学':'词已学';
-    const info=isCurrent?`学习中 · 全组 ${total} 词`:`本组 · 已学 ${learned} / ${total} 词`;
-    const progress=total?`<i class="group-progress" role="progressbar" aria-label="已学 ${learned} / ${total} 词" aria-valuenow="${learned}" aria-valuemin="0" aria-valuemax="${total}" title="已学 ${learned} / ${total} 词"><b class="w${Math.min(10,Math.round(learned/total*10))}"></b></i>`:'';
-    return `<details class="vocab-topic"${open?' open':''}><summary>${groupSummary(title,`${total} 词`,progress)}</summary>${studyPanel(count,label,info,inner)}</details>`;
+    const label=isCurrent?(retryOnly?`${unit}待重练`:`${unit}待学`):unlearned>0?`${unit}待学`:`${unit}已学`;
+    const info=isCurrent?`学习中 · 全组 ${total} ${unit}`:`本组 · 已学 ${learned} / ${total} ${unit}`;
+    const progress=total?`<i class="group-progress" role="progressbar" aria-label="已学 ${learned} / ${total} ${unit}" aria-valuenow="${learned}" aria-valuemin="0" aria-valuemax="${total}" title="已学 ${learned} / ${total} ${unit}"><b class="w${Math.min(10,Math.round(learned/total*10))}"></b></i>`:'';
+    return `<details class="vocab-topic"${open?' open':''}><summary>${groupSummary(title,`${total} ${unit}`,progress)}</summary>${studyPanel(count,label,info,inner)}</details>`;
   };
 
-  // 学过 = 在学习轮次里答过（答对或答错都算），主题组与收藏组同一口径
-  const studiedCore=word=>{
-    const c=inReview.get(normalizeTerm(word.term));
+  // 学过 = 在学习轮次里答过（答对或答错都算）；内置主题查词条对应卡片，收藏分组直接看卡片
+  const studiedBuiltin=word=>{
+    const c=inReview.get(cat.src+'|'+normalizeTerm(word.term));
     return !!c&&(c.level>0||c.misses>0);
   };
+  const studiedCard=c=>c.level>0||c.misses>0;
   const topicGroups=catalog.topics.map(t=>{
     const words=catalog.words.filter(w=>w.topic===t.title);
-    return groupView(t.title,{total:words.length,learned:words.filter(studiedCore).length,
+    return groupView(t.title,cat.unit,{total:words.length,learned:words.filter(studiedBuiltin).length,
       current:!roundFav&&roundGroup===t.title,
-      studyAction:'toeic-study:'+encodeURIComponent(t.title)});
+      studyAction:'builtin-study:'+encodeURIComponent(cat.src+':'+t.title)});
   }).join('');
 
   const mineGroups=favGroups().map(g=>{
     const groupCards=userCards.filter(c=>(c.group||DEFAULT_GROUP)===g.id);
-    return groupView(g.name,{total:groupCards.length,learned:groupCards.filter(studiedCore).length,
+    return groupView(g.name,'词',{total:groupCards.length,learned:groupCards.filter(studiedCard).length,
       open:g.id===DEFAULT_GROUP,current:roundFav===g.id,groupId:g.id,
       studyAction:'fav-study:'+g.id});
   }).join('');
@@ -590,23 +609,29 @@ function vocabulary(){
   const stats=round?roundStats(round):null;
   const retryOnly=!!stats&&!stats.mainUnanswered;
   // 顶部面板与当前页签同口径
-  const scopeUnlearned=(vocabTab==='mine'?userCards:catalog.words).filter(w=>!studiedCore(w)).length;
-  const scopeName=vocabTab==='mine'?'我的收藏':'核心词汇';
-  const scopeTotal=vocabTab==='mine'?userCards.length:catalog.words.length;
+  const scopeWords=vocabTab==='mine'?userCards:catalog.words;
+  const scopeName=vocabTab==='mine'?'我的收藏':cat.label;
+  const scopeUnit=vocabTab==='mine'?'词':cat.unit;
+  const scopeLearned=vocabTab==='mine'?userCards.filter(studiedCard).length:scopeWords.filter(studiedBuiltin).length;
+  const scopeTotal=scopeWords.length;
+  const scopeUnlearned=scopeTotal-scopeLearned;
   const topCount=round?(retryOnly?stats.retryPending:stats.mainUnanswered)
     :scopeUnlearned>0?scopeUnlearned:scopeTotal-scopeUnlearned;
-  const topLabel=round?(retryOnly?'词待重练':'词待学')
-    :scopeUnlearned>0?'词待学':'词已学';
+  const topLabel=round?(retryOnly?`${roundUnit(round)}待重练`:`${roundUnit(round)}待学`)
+    :scopeUnlearned>0?`${scopeUnit}待学`:`${scopeUnit}已学`;
   const topInfo=round?`学习中：${escape(roundGroup)}`
     :vocabTab==='mine'?`我的收藏 · 共 ${userCards.length} 词`
-    :`核心词汇 · 已学 ${scopeTotal-scopeUnlearned} / ${scopeTotal} 词`;
+    :`${cat.label} · 已学 ${scopeLearned} / ${scopeTotal} ${scopeUnit}`;
   const top=studyPanel(topCount,topLabel,topInfo,
     round?reviewProgress(round)+button('继续本轮','review','primary')
          :'');
 
+  const tabBtn=key=>{const c=CATALOGS[key];const n=c.data?c.data.words.length:null;
+    return button(n==null?c.label:`${c.label} · ${n}`,'vocab-tab:'+key,'vocab-tab'+(vocabTab===key?' active':''));};
+
   return `<section class="setup">${top}
     <div class="vocab-card">
-      <div class="vocab-tabs">${button('核心词汇 · 615','vocab-tab:core','vocab-tab'+(vocabTab==='core'?' active':''))}${button(`我的收藏 · ${userCards.length}`,'vocab-tab:mine','vocab-tab'+(vocabTab==='mine'?' active':''))}</div>
+      <div class="vocab-tabs">${tabBtn('core')}${tabBtn('phrases')}${button(`我的收藏 · ${userCards.length}`,'vocab-tab:mine','vocab-tab'+(vocabTab==='mine'?' active':''))}</div>
       ${vocabTab==='mine'?mine:(catalog.words.length?topicGroups:vocabSkeleton())}
     </div></section>`;
 }
@@ -843,7 +868,7 @@ function render(playNext=false){
   }
   app.setAttribute('aria-busy','false');
   if(page==='vocab'){
-    if(!toeic600){const v=renderVersion;loadToeic600().then(()=>{if(v===renderVersion&&page==='vocab')render();});}
+    if(!toeic600Loaded()){const v=renderVersion;Promise.all([loadCatalog('core'),loadCatalog('phrases')]).then(()=>{if(v===renderVersion&&page==='vocab')render();});}
     app.innerHTML=vocabulary();
   }
   if(page==='review')app.innerHTML=reviewView();
@@ -922,8 +947,8 @@ document.addEventListener('click',async e=>{
     case 'toeic-review':{
       if(hasUnfinishedRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
       const group=decodeURIComponent(value);
-      const terms=new Set((toeic600?.words||[]).filter(x=>x.topic===group).map(x=>normalizeTerm(x.term)));
-      const queue=dueCards(cards().filter(c=>c.kind==='word'&&c.src==='toeic600'&&terms.has(normalizeTerm(c.term))))
+      const terms=new Set(builtinWords().filter(x=>x.topic===group).map(x=>normalizeTerm(x.term)));
+      const queue=dueCards(cards().filter(c=>c.kind==='word'&&BUILTIN_SRCS.has(c.src)&&terms.has(normalizeTerm(c.term))))
         .sort((a,b)=>a.due-b.due).map(c=>({id:c.id}));
       if(!queue.length){render();break;}
       delete state.questionRound;
@@ -938,7 +963,7 @@ document.addEventListener('click',async e=>{
       if(hasUnfinishedRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
       const group=favGroups().find(g=>g.id===value);
       if(!group)break;
-      const pool=cards().filter(c=>c.kind==='word'&&c.src!=='toeic600'&&(c.group||DEFAULT_GROUP)===group.id);
+      const pool=cards().filter(c=>c.kind==='word'&&!BUILTIN_SRCS.has(c.src)&&(c.group||DEFAULT_GROUP)===group.id);
       const scope=action==='fav-study'?'all':'due';
       const queue=(scope==='all'?pool:dueCards(pool))
         .sort((a,b)=>a.due-b.due).map(c=>({id:c.id}));
@@ -963,18 +988,19 @@ document.addEventListener('click',async e=>{
       if(id)render();
       break;
     }
-    case 'toeic-study':{
+    case 'builtin-study':{
       if(hasUnfinishedRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
-      const topic=decodeURIComponent(value);
-      const words=(toeic600?.words||[]).filter(x=>x.topic===topic);
+      const [src,topic]=decodeURIComponent(value).split(':');
+      const cat=catalogBySrc(src);
+      const words=(cat?.data?.words||[]).filter(x=>x.topic===topic);
       for(const w of words){
-        if(!cards().some(c=>c.src==='toeic600'&&normalizeTerm(c.term)===normalizeTerm(w.term))){
-          (state.vocabulary||=[]).push({id:newId(),kind:'word',src:'toeic600',term:w.term,meaning:w.zh||'',
+        if(!cards().some(c=>BUILTIN_SRCS.has(c.src)&&normalizeTerm(c.term)===normalizeTerm(w.term))){
+          (state.vocabulary||=[]).push({id:newId(),kind:'word',src,term:w.term,meaning:w.zh||'',
             context:w.ex||'',due:Date.now(),level:0,misses:0});
         }
       }
       save();
-      const ids=cards().filter(c=>c.src==='toeic600'&&words.some(w=>normalizeTerm(w.term)===normalizeTerm(c.term))).map(c=>c.id);
+      const ids=cards().filter(c=>c.src===src&&words.some(w=>normalizeTerm(w.term)===normalizeTerm(c.term))).map(c=>c.id);
       delete state.questionRound;
       reviewRound={queue:ids.map(id=>({id})),index:0,group:topic};
       state.wordReview=reviewRound;

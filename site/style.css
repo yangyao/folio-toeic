@@ -253,7 +253,7 @@ main[data-page="session"] #passage { max-height:min(50dvh, 520px); overflow-y:au
 .vocab-row > summary small { margin-left: auto; margin-right: 10px; font-weight: 400; color: #627366; }
 
 .vocab-card { background:#fffef8; border:1px solid var(--line); border-radius:10px; padding:0 20px 14px; margin:18px 0; }
-.vocab-tabs { display:flex; gap:28px; margin:0 -20px 4px; padding:0 20px; border-bottom:1px solid var(--line); }
+.vocab-tabs { display:flex; flex-wrap:wrap; gap:4px 28px; margin:0 -20px 4px; padding:0 20px; border-bottom:1px solid var(--line); }
 .vocab-tab { position:relative; padding:13px 0 11px; color:#52685d; font-weight:600; border-radius:0; }
 .vocab-tab:hover { background:transparent; color:var(--ink); }
 .vocab-tab.active, .vocab-tab.active:hover { background:transparent; color:var(--ink); }
