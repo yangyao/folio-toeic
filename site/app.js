@@ -415,6 +415,8 @@ function sessionView() {
   return `<div class="heading"><div><div class="eyebrow">${escape(bank.sets[q.set])}　/　PART ${q.p}</div><h2>${names[q.p]}</h2></div><div>${Number(s.i)+1} / ${s.ids.length}　<strong id="clock"></strong></div></div>${material||figures.length?`<article id="passage" class="material"><button class="mobile-jump" data-jump="question">跳到题目 ↓</button>${material}${images(figures)}</article>`:''}<section id="question" class="question">${material||figures.length?'<button class="mobile-jump" data-jump="passage">返回材料 ↑</button>':''}<small>原题 ${q.n}</small>${q.audio?audioPlayer(q.audio):''}${images(q.imgs)}${q.stem && (q.p>2||reveal)?`<p class="english">${escape(q.stem)}</p>`:''}${q.p<=2&&!reveal?`<div class="letter-options">${options}</div>`:options}${reveal?`<p class="feedback"><b>${q.a===choice?'答对了':'正确答案 '+escape(q.a)}</b><br>${q.exp?fmtExp(q.exp):'<span class="muted">本题暂无解析。</span>'}</p>`:''}${vocabTools(q,reveal)}<div class="actions exam-actions">${s.i>(s.phase==='reading'?100:0)?button('上一题','prev'):''}${choice||s.exam?button(s.i+1===s.ids.length?'完成并交卷':s.phase==='listening'&&s.i===99?'提交听力，进入阅读':'下一题　→','next','primary'):''}${button('保存并退出','home')}</div></section>`;
 }
 const cards = () => state.vocabulary || [];
+const wrongWords = () => cards().filter(c=>c.kind==='word' && (c.wrong || (!Object.hasOwn(c,'wrong') && c.misses>0)));
+const roundUnit = round => round?.wordWrong ? '词' : round?.wrong ? '题' : '词';
 
 let toeic600=null, vocabTab='core';
 const loadToeic600=async()=>{
@@ -635,6 +637,7 @@ function gradeReviewCard(card,correct){
   item.correct=correct;
   if(!item.retry){
     schedule(card,correct);
+    if(card.kind==='word')card.wrong=!correct;
     if(!correct && card.kind==='word')reviewRound.queue.splice(reviewRound.index+3,0,{id:card.id,retry:true});
     if(card.kind==='question' && reviewRound.wrong && correct)state.latest[card.source]=true;
   }
@@ -644,7 +647,7 @@ function gradeReviewCard(card,correct){
 }
 function reviewProgress(round,showGroup=false){
   const group=showGroup?roundGroupName(round):'';
-  const unit=round.wrong?'题':'词';
+  const unit=roundUnit(round);
   const main=round.queue.filter(item=>!item.retry);
   const completed=main.filter(item=>item.correct!==undefined).length;
   const retryPending=round.queue.filter(item=>item.retry&&item.correct===undefined).length;
@@ -670,7 +673,7 @@ function reviewView(){
   if(!card){
     const main=reviewRound.queue.filter(item=>!item.retry);
     const retries=reviewRound.queue.filter(item=>item.retry && item.correct);
-    return `<section class="setup"><h2>本轮学习完成</h2>${reviewProgress(reviewRound,true)}<p>首次答对 ${main.filter(item=>item.correct).length} / ${main.length} 题${retries.length?' · 重练答对 '+retries.length+' 题':''}</p>${button(reviewRound.wrong?'返回错题本':'返回词汇本',reviewRound.wrong?'wrong':'vocab','primary')}</section>`;
+    return `<section class="setup"><h2>本轮学习完成</h2>${reviewProgress(reviewRound,true)}<p>首次答对 ${main.filter(item=>item.correct).length} / ${main.length} ${roundUnit(reviewRound)}${retries.length?' · 重练答对 '+retries.length+' '+roundUnit(reviewRound):''}</p>${button(reviewRound.wrong?'返回错题本':'返回词汇本',reviewRound.wrong?'wrong':'vocab','primary')}</section>`;
   }
   const item=currentReviewItem();
   const q=byId.get(card.source);
@@ -748,33 +751,47 @@ function result() {
 }
 let wrongLimit=20;
 function wrongView(){
-  const list=wrong().map(q=>byId.get(q.id));
+  const questions=wrong().map(q=>byId.get(q.id));
+  const words=wrongWords();
+  const list=[...questions,...words];
   const round=state.questionRound&&state.questionRound.queue.some(item=>item.correct===undefined)?state.questionRound:null;
   const bySource=new Map();
-  for(const q of list){
+  for(const q of questions){
     if(!bySource.has(q.set))bySource.set(q.set,[]);
     bySource.get(q.set).push(q);
   }
   const studyPanel=(count,label,info,inner)=>
     `<section class="panel"><b class="metric">${count}</b> ${label}<p class="muted">${info}</p><div>${inner}</div></section>`;
-  const groups=[...bySource.entries()].map(([setId,qs])=>{
+  const questionGroups=[...bySource.entries()].map(([setId,qs])=>{
     const name=bank.sets[setId];
     const isCurrent=!!round&&round.group===name;
     const inner=isCurrent
       ?reviewProgress(round)+button('继续本轮','review','primary')
       :button('学习本组','wrong-study:'+setId,'primary');
     const count=isCurrent?round.queue.filter(item=>item.correct===undefined).length:qs.length;
-    const label=isCurrent?'题待学':'题待学';
-    const info=isCurrent?'学习中 · 全组 '+qs.length+' 题':`错题 · 共 ${qs.length} 题`;
+    const label=isCurrent?`${roundUnit(round)}待学`:'题待学';
+    const info=isCurrent?`学习中 · 全组 ${qs.length} 题`:`错题 · 共 ${qs.length} 题`;
     const rows=qs.map(q=>`<details class="vocab-row"><summary>${sourceTitle(q)}</summary><p>${escape(q.stem)}</p><p>正确答案 ${escape(q.a)} · ${escape(q.opts[q.a])}</p>${vocabTools(q,true)}</details>`).join('');
     return `<details class="vocab-topic"${isCurrent?' open':''}><summary><span>${escape(name)} · ${qs.length} 题</span></summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
   }).join('');
+  const wordGroup=words.length?(()=>{
+    const name='错词';
+    const isCurrent=!!round&&round.group===name;
+    const inner=isCurrent
+      ?reviewProgress(round)+button('继续本轮','review','primary')
+      :button('学习本组','wrong-word-study','primary');
+    const count=isCurrent?round.queue.filter(item=>item.correct===undefined).length:words.length;
+    const label=isCurrent?`${roundUnit(round)}待学`:'词待学';
+    const info=isCurrent?`学习中 · 全组 ${words.length} 词`:`错词 · 共 ${words.length} 词`;
+    const rows=words.map(c=>`<details class="vocab-row"><summary>${cardName(c)}</summary><p>${escape(c.meaning)}</p>${c.context?`<p class="muted">${escape(c.context)}</p>`:''}</details>`).join('');
+    return `<details class="vocab-topic"${isCurrent?' open':''}><summary><span>${escape(name)} · ${words.length} 词</span></summary>${studyPanel(count,label,info,inner)}${rows}</details>`;
+  })():'';
   const top=round
-    ?studyPanel(round.queue.filter(item=>item.correct===undefined).length,'题待学',
+    ?studyPanel(round.queue.filter(item=>item.correct===undefined).length,`${roundUnit(round)}待学`,
       `学习中：${escape(round.group)}`,reviewProgress(round)+button('继续本轮','review','primary'))
-    :studyPanel(list.length,'题待学',`错题本 · 共 ${list.length} 题`,'');
+    :studyPanel(list.length,'项待学',`错题本 · ${questions.length} 题 + ${words.length} 词`,'');
   return `<section class="setup">${top}
-    <div class="vocab-card">${groups.length?groups:'<p class="muted">错题本现在是空的。</p>'}</div></section>`;
+    <div class="vocab-card">${questionGroups+wordGroup||'<p class="muted">错题本现在是空的。</p>'}</div></section>`;
 }
 function tick(){
   const s=state.session;
@@ -795,7 +812,7 @@ function detailsForPage(){
     const card=cards().find(c=>c.id===activeCard);
     return card?.kind==='question' || (card?.level>0 && !sentenceWithTerm(card.term,card.context))?[card.source]:[];
   }
-  if(page==='wrong')return wrong().map(q=>q.id);
+  if(page==='wrong')return [...wrong().map(q=>q.id),...wrongWords().map(c=>c.source).filter(Boolean)];
   if(page==='result')return state.last.ids;
   return [];
 }
@@ -1003,6 +1020,17 @@ document.addEventListener('click',async e=>{
       delete state.wordReview;
       reviewRound={queue:roundCards.map(c=>({id:c.id})),index:0,group:bank.sets[setId],wrong:true};
       state.questionRound={queue:reviewRound.queue,index:0,group:reviewRound.group,wrong:true};
+      save();
+      nextCard();
+      break;
+    }
+    case 'wrong-word-study':{
+      if(hasUnfinishedRound()&&!await askConfirm('当前分组还没学完，开始新的分组会放弃当前进度。','开始新分组'))break;
+      const pool=wrongWords();
+      if(!pool.length)break;
+      delete state.wordReview;
+      reviewRound={queue:pool.map(c=>({id:c.id})),index:0,group:'错词',wrong:true,wordWrong:true};
+      state.questionRound={queue:reviewRound.queue,index:0,group:reviewRound.group,wrong:true,wordWrong:true};
       save();
       nextCard();
       break;
